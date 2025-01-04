@@ -3,8 +3,10 @@ const math = require('mathjs');
 
 import { parseTagColor } from '@/types/globals';
 import Cell from './Cell';
+import FireworkCell from './FireworkCell';
 
 import styles from './styles/Cell.module.css';
+import { CacheHandler } from 'next/dist/server/lib/incremental-cache';
 
 export enum BlockType {
     BLOCK,
@@ -179,6 +181,8 @@ export class Grid {
     public width: number;
     public height: number;
     public grid: Matrix;
+    public prevGrid: Matrix;
+    public diff: Matrix;
     public queue: Matrix;
 
     private normals: any[];
@@ -189,6 +193,9 @@ export class Grid {
     public level: number;
     public period: number;
     public blocksTotal: number;
+
+    public cache: Set<number>;
+    public cacheHead: Block | undefined;
 
     public muted: boolean;
     public classic: any;
@@ -210,26 +217,36 @@ export class Grid {
     public stunned: boolean;
     public gameOver: boolean;
 
+    public shake: boolean;
+    public shakeAlternator: boolean;
+
     constructor(width: number, height: number, updateFunc: any) {
         this.width = width;
         this.height = height;
-        this.normals = [Blocks.RED, Blocks.BLUE, Blocks.GREEN, Blocks.WHITE];
+        this.normals = [Blocks.RED, Blocks.BLUE, Blocks.GREEN];
         this.specials = [Blocks.RED_BOMB, Blocks.BLUE_BOMB, Blocks.GREEN_BOMB, Blocks.WHITE_BOMB,
             Blocks.SUPER_BOMB, Blocks.RC_BOMB, Blocks.BLOCKER, Blocks.ROW_BOMB, Blocks.SCRAMBLER];
         this.updateFunc = updateFunc;
 
         this.grid = math.zeros(this.width, this.height);
+        this.prevGrid = math.zeros(this.width, this.height);
+        this.diff = math.zeros(this.width, this.height);
         this.queue = math.zeros(this.width);
         this.state = 0;
         this.level = 1;
         this.period = 1000;
         this.blocksTotal = 0;
 
+        this.cache = new Set<number>();
+
         this.muted = true;
         this.paused = false;
-        this.active = true;
+        this.active = false;
         this.stunned = false;
         this.gameOver = false;
+
+        this.shake = false;
+        this.shakeAlternator = true;
     }
 
     public pushQueue(): boolean | undefined {
@@ -239,6 +256,8 @@ export class Grid {
                 return true;
             }
         }
+
+        this.diff = math.zeros(this.width, this.height);
 
         for (let i = 0; i < this.width; i++) {
             for (let j = this.height-1; j > 0; j--) {
@@ -255,6 +274,7 @@ export class Grid {
                 this.playSound(this.blocks_near_top);
             }
         }
+        this.cache.clear();
 
         this.createQueue();
     }
@@ -266,6 +286,13 @@ export class Grid {
             let head = 0;
             let foundEmpty = false;
             for (let j = 0; j < this.height; j++) {
+                if (this.prevGrid.get([i, j]) != 0 && this.grid.get([i, j]) == 0) {
+                    this.diff.set([i, j], this.prevGrid.get([i, j]));
+                }
+                else {
+                    this.diff.set([i, j], 0);
+                }
+
                 if (this.grid.get([i, j]) !== 0) {
                     found.push(this.grid.get([i, j]));
                     this.grid.set([i, head++], this.grid.get([i, j]));
@@ -323,8 +350,18 @@ export class Grid {
         }
     }
 
-    public clear(x:number, y:number): void {
+    public index(position: [number, number]): number {
+        return position[1] * this.width + position[0];
+    }
+
+    public unindex(ind: number): [number, number] {
+        return [(ind % this.width), math.floor(ind / this.width)];
+    }
+
+    public createCache(x: number, y: number): Set<number> {
+        let cache: Set<number> = new Set<number>();
         const value: Block = this.grid.get([x, y]);
+
         switch (value.type) {
             case BlockType.BLOCK: {
                 const queue: [number, number][] = new Array<[number, number]>();
@@ -333,7 +370,7 @@ export class Grid {
 
                 queue.push([x, y]);
                 seen.add(y * this.width + x);
-                section.push([x, y]);
+                cache.add(this.index([x, y]));
 
                 while (queue.length > 0) {
                     const place = queue.shift()!;
@@ -346,7 +383,7 @@ export class Grid {
                                     if (!seen.has(id) && this.grid.get(shift) != 0 && this.grid.get(shift).color == value.color) {
                                         seen.add(id);
                                         queue.push(shift);
-                                        section.push(shift);
+                                        cache.add(this.index(shift));
                                     }
                                 }
                                 catch {}
@@ -354,112 +391,142 @@ export class Grid {
                         }
                     }
                 }
-
-                if (section.length >= 3) {
-                    for (let place of section) {
-                        this.grid.set(place, 0);
-                    }
-
-                    this.gravity();
-                    this.playSound(this.hit_good);
-                    if (section.length >= 100) {
-                        this.playSound(this.trophy_earned);
-                        this.blocksTotal += section.length * 4;
-                    }
-                    else if (section.length >= 50) {
-                        this.playSound(this.trophy_earned);
-                        this.blocksTotal += section.length * 3;
-                    }
-                    else if (section.length >= 35) {
-                        this.playSound(this.trophy_earned);
-                        this.blocksTotal += section.length * 2;
-                    }
-                    else {
-                        this.blocksTotal += section.length;
-                    }
-                    this.didUpdate();
-                }
-                else {
-                    this.playSound(this.hit_bad);
-                }
                 break;}
             case BlockType.BOMB: {
-                let total = 0;
                 for (let i = 0; i < this.width; i++) {
                     for (let j = 0; j < this.height; j++) {
                         let check = this.grid.get([i, j]);
                         if (value.color != Color.NONE) {
                             if (check != 0 && (check.color == value.color || check == Blocks.SUPER_BOMB)) {
-                                this.grid.set([i, j], 0);
-                                total++;
+                                cache.add(this.index([i, j]));
                             }
                         }
                         else {
                             if (((i-x)**2 + (j-y)**2)**(0.5) < 4.4) {
-                                if (check != 0 && check.type == BlockType.BLOCKER) {
-                                    this.playSound(this.coin_earned);
-                                    total += 4;
-                                }
-                                this.grid.set([i, j], 0);
-                                total++;
+                                cache.add(this.index([i, j]));
                             }
                         }
                     }
                 }
+                break;}
+            case BlockType.BLOCKER:
+                break;
+            case BlockType.ROW: {
+                for (let i = 0; i < this.width; i++) {
+                    if (this.grid.get([i, y]) != 0) {
+                        cache.add(this.index([i, y]));
+                    }
+                }
+                break;}
+            case BlockType.RC: {
+                for (let i = 0; i < this.width; i++) {
+                    if (this.grid.get([i, y]) != 0) {
+                        cache.add(this.index([i, y]));
+                    }
+                }
+                for (let j = 0; j < this.height; j++) {
+                    if (this.grid.get([x, j]) != 0 && j != y) {
+                        cache.add(this.index([x, j]));
+                    }
+                }
+                break;}
+            case BlockType.SCRAMBLER:
+                cache.add(this.index([x, y]));
+                break;
+            default:
+                break;
+        }
 
-                this.blocksTotal += total;
+        this.cache = cache;
+        this.cacheHead = this.grid.get([x, y]);
+        return cache;
+    }
+
+    public clear(x:number, y:number): void {
+        this.prevGrid = this.grid.clone();
+        const value: Block = this.grid.get([x, y]);
+
+        console.log([x, y], this.index([x, y]), this.cache, this.cache.has(this.index([x, y])));
+
+        this.cache.forEach((x: number, i: number) => {
+            const check = this.grid.get(this.unindex(x)) as Block;
+            if (check.type == BlockType.BLOCKER) {
+                this.playSound(this.coin_earned);
+                this.blocksTotal += 4;
+            }
+            if (!(check.type == BlockType.BLOCK && this.cache.size < 3)) {
+                this.grid.set(this.unindex(x), 0);
+            }
+        })
+
+        switch (value.type) {
+            case BlockType.BLOCK:
+                if (this.cache.size >= 3) {
+                    this.gravity();
+                    this.playSound(this.hit_good);
+                    if (this.cache.size >= 100) {
+                        this.playSound(this.trophy_earned);
+                        this.blocksTotal += this.cache.size * 4;
+                    }
+                    else if (this.cache.size >= 50) {
+                        this.playSound(this.trophy_earned);
+                        this.blocksTotal += this.cache.size * 3;
+                    }
+                    else if (this.cache.size >= 35) {
+                        this.playSound(this.trophy_earned);
+                        this.blocksTotal += this.cache.size * 2;
+                    }
+                    else {
+                        this.blocksTotal += this.cache.size;
+                    }
+
+                    if (this.cache.size >= 15) {
+                        this.playSound(this.bomb_explode);
+                    }
+                    else {
+                        this.shake = false;
+                    }
+
+                    this.cache.clear();
+                    this.didUpdate();
+                }
+                else {
+                    this.playSound(this.hit_bad);
+                }
+                break;
+            case BlockType.BOMB:
+                this.shake = true;
+                this.shakeAlternator = !this.shakeAlternator;
+                this.blocksTotal += this.cache.size;
                 this.gravity();
                 this.playSound(this.bomb_explode);
+                this.cache.clear();
                 this.didUpdate();
-                break;}
+                break;
             case BlockType.BLOCKER:
                 this.playSound(this.hit_bad);
                 break;
-            case BlockType.ROW: {
-                let total = 0;
-                for (let i = 0; i < this.width; i++) {
-                    if (this.grid.get([i, y]) != 0 && this.grid.get([i, y]).type == BlockType.BLOCKER) {
-                        this.playSound(this.coin_earned);
-                        total += 4;
-                    }
-                    this.grid.set([i, y], 0);
-                    total++;
-                }
-
-                this.blocksTotal += total;
+            case BlockType.ROW:
+                this.shake = true;
+                this.shakeAlternator = !this.shakeAlternator;
+                this.blocksTotal += this.cache.size;
                 this.gravity();
                 this.playSound(this.row_bomb);
                 this.playSound(this.bomb_explode);
+                this.cache.clear();
                 this.didUpdate();
-                break;}
-            case BlockType.RC: {
-                let total = 0;
-                for (let i = 0; i < this.width; i++) {
-                    if (this.grid.get([i, y]) != 0 && this.grid.get([i, y]).type == BlockType.BLOCKER) {
-                        this.playSound(this.coin_earned);
-                        total += 4;
-                    }
-                    this.grid.set([i, y], 0);
-                    total++;
-                }
-                for (let j = 0; j < this.height; j++) {
-                    if (this.grid.get([x, j]) != 0 && this.grid.get([x, j]).type == BlockType.BLOCKER) {
-                        this.playSound(this.coin_earned);
-                        total += 4;
-                    }
-                    this.grid.set([x, j], 0);
-                    total++;
-                }
-                total--;
-
-                this.blocksTotal += total;
+                break;
+            case BlockType.RC:
+                this.shake = true;
+                this.shakeAlternator = !this.shakeAlternator;
+                this.blocksTotal += this.cache.size;
                 this.gravity();
                 this.playSound(this.row_bomb);
                 this.playSound(this.bomb_explode);
+                this.cache.clear();
                 this.didUpdate();
-                break;}
+                break;
             case BlockType.SCRAMBLER:
-                this.grid.set([x, y], 0);
                 let found = this.gravity(true)!;
 
                 for (let i = 0; i < found.length-1; i++) {
@@ -479,13 +546,192 @@ export class Grid {
                     }
                 }
 
+                this.shake = false;
                 this.blocksTotal++;
                 this.playSound(this.switcher);
+                this.cache.clear();
                 this.didUpdate();
                 break;
             default:
                 break;
         }
+
+        // switch (value.type) {
+        //     case BlockType.BLOCK: {
+        //         const queue: [number, number][] = new Array<[number, number]>();
+        //         const section: [number, number][] = new Array<[number, number]>();
+        //         const seen: Set<number> = new Set<number>();
+
+        //         queue.push([x, y]);
+        //         seen.add(y * this.width + x);
+        //         section.push([x, y]);
+
+        //         while (queue.length > 0) {
+        //             const place = queue.shift()!;
+        //             for (let i of [-1, 0, 1]) {
+        //                 for (let j of [-1, 0, 1]) {
+        //                     if (i*j == 0 && i + j != 0) {
+        //                         try {
+        //                             const shift:[number, number] = [place[0] + i, place[1] + j];
+        //                             const id = shift[1] * this.width + shift[0];
+        //                             if (!seen.has(id) && this.grid.get(shift) != 0 && this.grid.get(shift).color == value.color) {
+        //                                 seen.add(id);
+        //                                 queue.push(shift);
+        //                                 section.push(shift);
+        //                             }
+        //                         }
+        //                         catch {}
+        //                     }
+        //                 }
+        //             }
+        //         }
+
+        //         if (section.length >= 3) {
+        //             for (let place of section) {
+        //                 this.grid.set(place, 0);
+        //             }
+
+        //             this.gravity();
+        //             this.playSound(this.hit_good);
+        //             if (section.length >= 100) {
+        //                 this.playSound(this.trophy_earned);
+        //                 this.blocksTotal += section.length * 4;
+        //             }
+        //             else if (section.length >= 50) {
+        //                 this.playSound(this.trophy_earned);
+        //                 this.blocksTotal += section.length * 3;
+        //             }
+        //             else if (section.length >= 35) {
+        //                 this.playSound(this.trophy_earned);
+        //                 this.blocksTotal += section.length * 2;
+        //             }
+        //             else {
+        //                 this.blocksTotal += section.length;
+        //             }
+
+        //             if (section.length >= 15) {
+        //                 this.playSound(this.bomb_explode);
+        //             }
+        //             else {
+        //                 this.shake = false;
+        //             }
+
+        //             this.didUpdate();
+        //         }
+        //         else {
+        //             this.playSound(this.hit_bad);
+        //         }
+        //         break;}
+        //     case BlockType.BOMB: {
+        //         let total = 0;
+        //         for (let i = 0; i < this.width; i++) {
+        //             for (let j = 0; j < this.height; j++) {
+        //                 let check = this.grid.get([i, j]);
+        //                 if (value.color != Color.NONE) {
+        //                     if (check != 0 && (check.color == value.color || check == Blocks.SUPER_BOMB)) {
+        //                         this.grid.set([i, j], 0);
+        //                         total++;
+        //                     }
+        //                 }
+        //                 else {
+        //                     if (((i-x)**2 + (j-y)**2)**(0.5) < 4.4) {
+        //                         if (check != 0 && check.type == BlockType.BLOCKER) {
+        //                             this.playSound(this.coin_earned);
+        //                             total += 4;
+        //                         }
+        //                         this.grid.set([i, j], 0);
+        //                         total++;
+        //                     }
+        //                 }
+        //             }
+        //         }
+
+        //         this.shake = true;
+        //         this.shakeAlternator = !this.shakeAlternator;
+        //         this.blocksTotal += total;
+        //         this.gravity();
+        //         this.playSound(this.bomb_explode);
+        //         this.didUpdate();
+        //         break;}
+        //     case BlockType.BLOCKER:
+        //         this.playSound(this.hit_bad);
+        //         break;
+        //     case BlockType.ROW: {
+        //         let total = 0;
+        //         for (let i = 0; i < this.width; i++) {
+        //             if (this.grid.get([i, y]) != 0 && this.grid.get([i, y]).type == BlockType.BLOCKER) {
+        //                 this.playSound(this.coin_earned);
+        //                 total += 4;
+        //             }
+        //             this.grid.set([i, y], 0);
+        //             total++;
+        //         }
+
+        //         this.shake = true;
+        //         this.shakeAlternator = !this.shakeAlternator;
+        //         this.blocksTotal += total;
+        //         this.gravity();
+        //         this.playSound(this.row_bomb);
+        //         this.playSound(this.bomb_explode);
+        //         this.didUpdate();
+        //         break;}
+        //     case BlockType.RC: {
+        //         let total = 0;
+        //         for (let i = 0; i < this.width; i++) {
+        //             if (this.grid.get([i, y]) != 0 && this.grid.get([i, y]).type == BlockType.BLOCKER) {
+        //                 this.playSound(this.coin_earned);
+        //                 total += 4;
+        //             }
+        //             this.grid.set([i, y], 0);
+        //             total++;
+        //         }
+        //         for (let j = 0; j < this.height; j++) {
+        //             if (this.grid.get([x, j]) != 0 && this.grid.get([x, j]).type == BlockType.BLOCKER) {
+        //                 this.playSound(this.coin_earned);
+        //                 total += 4;
+        //             }
+        //             this.grid.set([x, j], 0);
+        //             total++;
+        //         }
+        //         total--;
+
+        //         this.shake = true;
+        //         this.shakeAlternator = !this.shakeAlternator;
+        //         this.blocksTotal += total;
+        //         this.gravity();
+        //         this.playSound(this.row_bomb);
+        //         this.playSound(this.bomb_explode);
+        //         this.didUpdate();
+        //         break;}
+        //     case BlockType.SCRAMBLER:
+        //         this.grid.set([x, y], 0);
+        //         let found = this.gravity(true)!;
+
+        //         for (let i = 0; i < found.length-1; i++) {
+        //             const j = Math.floor(Math.random()*(found.length - i)) + i;
+        //             [found[i], found[j]] = [found[j], found[i]];
+        //         }
+
+        //         let index = 0;
+        //         for (let i = 0; i < this.width; i++) {
+        //             for (let j = 0; j < this.height; j++) {
+        //                 if (this.grid.get([i, j]) != 0) {
+        //                     this.grid.set([i, j], found[index++]);
+        //                 }
+        //                 else {
+        //                     break;
+        //                 }
+        //             }
+        //         }
+
+        //         this.shake = false;
+        //         this.blocksTotal++;
+        //         this.playSound(this.switcher);
+        //         this.didUpdate();
+        //         break;
+        //     default:
+        //         break;
+        // }
     }
 
     public playSound(sound: any) {
@@ -531,6 +777,7 @@ export class Grid {
     public didUpdate(): void {
         this.state = Math.random();
         this.updateFunc(this.state);
+        console.log(this.cache);
     }
 
     public set(x:number, y: number, value: any) {
@@ -541,9 +788,15 @@ export class Grid {
     private visualizeColumn(ind: number): any {
         let emptyArr = Array.from({length: this.height}, (x, i) => i);
         return emptyArr.map((x:any, i: number) => {
+
             if (this.grid.get([ind, i]) != 0) {
                 return (
-                    <Cell key={i} block={this.grid.get([ind, i])} pos={[ind, i]} game={this} />
+                    <Cell key={i} block={this.grid.get([ind, i])} pos={[ind, i]} game={this} sparkle={this.diff.get([ind, i])}/>
+                )
+            }
+            else if (this.diff.get([ind, i]) != 0) {
+                return (
+                    <FireworkCell key={i} block={this.diff.get([ind, i])} pos={[ind, i]} game={this} />
                 )
             }
         })
@@ -559,7 +812,7 @@ export class Grid {
     public visualize(): any {
         const colStyle = {
             width: `calc(100% / ${this.width})`
-        } as React.CSSProperties
+        } as React.CSSProperties;
 
         let emptyArr = Array.from({length: this.width}, (x, i) => i);
         return emptyArr.map((x:any, i:number) => {

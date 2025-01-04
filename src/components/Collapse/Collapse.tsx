@@ -34,7 +34,7 @@ const Collapse = (props:{
     }
 ) => {
     const [isMounted, setIsMounted] = useState<boolean>(false);
-    const [active, setActive] = useState<boolean>(false);
+    const [active, setActive] = useState<boolean>(game.active);
     const [state, setState] = useState<number>(0);
     const [showStartButton, setShowStartButton] = useState<boolean>(false);
     const [gameOverStall, setGameOverStall] = useState<boolean>(false);
@@ -62,7 +62,7 @@ const Collapse = (props:{
         setIsMounted(true);
         setTimeout(() => {
             setShowStartButton(true);
-        }, 5000);
+        }, 500);
     }, []);
 
     if (!isMounted) {
@@ -70,6 +70,7 @@ const Collapse = (props:{
     }
 
     game.updateFunc = setState;
+    game.active = active;
 
     function unpause() {
         if (game.paused) {
@@ -86,6 +87,11 @@ const Collapse = (props:{
         }
     }
 
+    let gameOverCursor = cx({
+        'screen': true,
+        'point': gameOverStall
+    })
+
     function screen() {
         if (game.paused) {
             return (
@@ -100,7 +106,7 @@ const Collapse = (props:{
                 setGameOverStall(true);
             }, 5000);
             return (
-                <div className={styles.screen} onClick={reset}>
+                <div className={gameOverCursor} onClick={reset}>
                     <h1>Game Over!</h1>
                     {gameOverStall ? <p className={styles.p}>Click to restart</p> : null}
                 </div>
@@ -131,6 +137,12 @@ const Collapse = (props:{
         )
     }
 
+    let innerContainer = cx({
+        'innerContainer': true,
+        'shake1': game.shake && game.shakeAlternator,
+        'shake2': game.shake && !game.shakeAlternator
+    })
+
     function main() {
         return (
             <div className={styles.outerContainer}>
@@ -138,7 +150,7 @@ const Collapse = (props:{
                 <div className={styles.container} style={pointerEvent}>
                     <audio preload="auto"></audio>
                     <div className={styles.top}></div>
-                    <div className={styles.innerContainer}>
+                    <div className={innerContainer}>
                         {game.active ? game.visualize() : null}
                     </div>
                     <Queue game={game} period={game.period} />

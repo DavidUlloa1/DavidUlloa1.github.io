@@ -20,20 +20,20 @@ const Queue = (props:{
     const intervalRef = React.useRef<NodeJS.Timeout>();
 
     useEffect(() => {
-            intervalRef.current = setInterval(() => {
-                if (!props.game.paused && !props.game.gameOver) {
-                    setVisible((visible + 1) % (props.game.width + 1));
-                    if (visible == props.game.width) {
-                        if (props.game.pushQueue() == undefined) {
-                            props.game.playSound(props.game.next_line);
-                        }
-                        props.game.didUpdate();
+        intervalRef.current = setInterval(() => {
+            if (!props.game.paused && !props.game.gameOver) {
+                setVisible((visible + 1) % (props.game.width + 1));
+                if (visible == props.game.width) {
+                    if (props.game.pushQueue() == undefined) {
+                        props.game.playSound(props.game.next_line);
                     }
-                    else {
-                        props.game.playSound(props.game.next_block);
-                    }
+                    props.game.didUpdate();
                 }
-            }, props.period);
+                else {
+                    props.game.playSound(props.game.next_block);
+                }
+            }
+        }, props.period);
 
         return () => clearInterval(intervalRef.current);
     }, [visible]);

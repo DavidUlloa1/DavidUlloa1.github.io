@@ -47,6 +47,34 @@
     color: var(--dark-primary);
     pointer-events: all;
     margin-bottom: 4.16%;
+    padding: 16px;
+}
+
+@keyframes shaking1 {
+    0% { transform: translateX(0) }
+    25% { transform: translateX(5px) }
+    50% { transform: translateX(0) }
+    75% { transform: translateY(5px) }
+    100% { transform: translateY(0) }
+}
+
+@keyframes shaking2 {
+    0% { transform: translateX(0) }
+    25% { transform: translateX(5px) }
+    50% { transform: translateX(0) }
+    75% { transform: translateY(5px) }
+    100% { transform: translateY(0) }
+}
+
+.shake1 {
+    animation: shaking1 0.1s 1;
+}
+.shake2 {
+    animation: shaking2 0.1s 1;
+}
+
+.point {
+    cursor: pointer;
 }
 
 .p {
