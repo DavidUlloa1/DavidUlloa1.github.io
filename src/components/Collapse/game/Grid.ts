@@ -16,6 +16,11 @@ export class Grid {
 
     public fallDuration: number[][];
     public slideDuration: number[];
+    // Incremented on every gravity pass. Used as part of the render keys so the
+    // DOM nodes are remounted and CSS animations always restart from frame 0.
+    // (CSS animations only restart when animation-name changes or the element
+    // is newly inserted, so reusing nodes caused skipped/out-of-sync animations.)
+    public animationId: number;
 
     private state: number;
     public updateFunc: ((state: number) => void) | null;
@@ -55,6 +60,7 @@ export class Grid {
         this.cache = new Set<number>();
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
+        this.animationId = 0;
 
         this.soundManager = new SoundManager();
         this.paused = false;
@@ -76,6 +82,7 @@ export class Grid {
 
     public pushQueue(): boolean | undefined {
         this.fallDuration = [];
+        this.slideDuration = Array.from({length: this.width}, () => 0);
         for (let i = 0; i < this.width; i++) {
             if (this.grid.get([i, this.height-1]) != 0) {
                 this.endGame();
@@ -108,6 +115,7 @@ export class Grid {
     public gravity(doList: boolean = false): Block[] | undefined {
         const found = [];
         let foundFall = false;
+        this.animationId++;
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
         for (let i = 0; i < this.width; i++) {
@@ -414,6 +422,7 @@ export class Grid {
         this.level = 1;
         this.blocksTotal = 0;
         this.fallDuration = [];
+        this.slideDuration = Array.from({length: this.width}, () => 0);
         this.gameOver = false;
         this.period = 1000;
         this.soundManager.playSound(this.soundManager.classic);

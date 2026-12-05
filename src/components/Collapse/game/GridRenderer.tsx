@@ -25,7 +25,9 @@ export function renderGrid(grid: Grid): React.ReactNode {
         } as React.CSSProperties;
 
         return (
-            <div key={i} className="h-full flex flex-col-reverse items-center" style={colStyle}>
+            // Keying by animationId remounts the column (and its cells) after each
+            // clear so every fall/slide animation restarts together, in sync.
+            <div key={`${grid.animationId}-${i}`} className="h-full flex flex-col-reverse items-center" style={colStyle}>
                 {renderColumn(grid, i)}
             </div>
         )
