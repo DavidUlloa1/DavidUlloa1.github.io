@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, createServerContext, useContext } from 'react';
+import React, { useState } from 'react';
 // import { ModeContext } from '@/types/globals';
 
 import Header from '@/components/Header/Header'
@@ -8,7 +8,7 @@ import NavButton from '@/components/Header/NavButton';
 import Footer from '@/components/Footer';
 
 const TrueLayout = (props:{
-        children: any
+        children: React.ReactNode
     }
 ) =>  {
     const [mode, setMode] = useState<Mode>('dark');

@@ -3,8 +3,18 @@
 import React from 'react';
 import JSConfetti from 'js-confetti';
 
-function parseArticleMetadata(data: any): ArticleMetadata[] {
-    return data.map((x:any, i:number) => {
+type RawArticleMetadata = {
+    id: number;
+    headline: string;
+    blurb: string;
+    publishDate: string;
+    readTime: number;
+    tags: string[];
+    active?: boolean;
+}
+
+function parseArticleMetadata(data: RawArticleMetadata[]): ArticleMetadata[] {
+    return data.map((x) => {
         return {
             id: x["id"],
             headline: x["headline"],
@@ -60,8 +70,8 @@ import metadata from '@/articles/article-metadata.json'
 export const articleMetadata = parseArticleMetadata(metadata);
 
 import Article1 from '@/articles/article1';
-import Article2 from '@/articles/article2';
-import Article3 from '@/articles/article3';
+// import Article2 from '@/articles/article2';
+// import Article3 from '@/articles/article3';
 
 export const articles: ((props: {data: ArticleMetadata;}) => React.JSX.Element)[] = [
     Article1,

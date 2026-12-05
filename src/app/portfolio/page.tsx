@@ -1,12 +1,12 @@
 'use client'
 
-import React, { useContext } from 'react';
+import React from 'react';
 // import { Document } from 'react-pdf';
 
-import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Empty, Items } from '@/components/Article/ArticleHelper';
+import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Items } from '@/components/Article/ArticleHelper';
 import ArticleList from '@/components/ArticleList/ArticleList';
 
-import { parseTagColor, flipMode, emptyArticleData, emojiWave } from '@/types/globals';
+import { emptyArticleData, emojiWave } from '@/types/globals';
 
 import collapse from '@/../public/portfolio/collapse.png'
 

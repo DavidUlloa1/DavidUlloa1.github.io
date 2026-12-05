@@ -2,7 +2,7 @@ import React from 'react';
 
 const LightningButton = (props:{
         mode: Mode,
-        setMode: any
+        setMode: (mode: Mode) => void
     }
 ) => {
     function switchMode() {

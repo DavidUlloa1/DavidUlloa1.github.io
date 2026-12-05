@@ -11,7 +11,7 @@ declare type ArticleMetadata = {
     publishDate: Date;
     readTime: number;
     tags: Category[];
-    active: true;
+    active: boolean;
 }
 
 declare type yearType = 'numeric' | '2-digit' | undefined;
@@ -26,8 +26,4 @@ declare module "*.mp3" {
 declare module "*.ogg" {
     const content: string;
     export default content;
-}
-
-declare module 'use-sound' {
-    export default function useSound(sound: any, options?: any): any;
 }

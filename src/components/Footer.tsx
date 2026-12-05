@@ -2,7 +2,7 @@ import React from 'react';
 
 const Footer = (props:{
         mode: Mode,
-        text?: any
+        text?: string
     }
 ) => {
     return (

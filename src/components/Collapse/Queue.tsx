@@ -1,6 +1,5 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
-import { flipMode } from '@/types/globals';
 import { parseBlockColor, parseBlockType } from './utils/blockUtils';
 import { Grid } from './game/Grid';
 
@@ -45,8 +44,8 @@ const Queue = (props:{
             width: `calc(100% / ${props.game.width})`
         } as React.CSSProperties
 
-        let emptyArr = Array.from({length: props.game.width}, (x, i) => i);
-        return emptyArr.map((x:any, i:number) => {
+        const emptyArr = Array.from({length: props.game.width}, (x, i) => i);
+        return emptyArr.map((i) => {
             const block = props.game.queueManager.getBlock(i);
             const color = parseBlockColor(block);
             // const style = {

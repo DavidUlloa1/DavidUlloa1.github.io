@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Article, Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
+import { Article, Title, Subtitle1, Subtitle2, Text, Img, Quote } from '@/components/Article/ArticleHelper';
 
 import { emojiWave } from '@/types/globals';
 

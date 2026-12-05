@@ -1,5 +1,5 @@
+import * as math from 'mathjs';
 import { Matrix } from 'mathjs';
-const math = require('mathjs');
 
 import { Block } from '../types/game.types';
 import { Blocks } from '../constants/blocks';
@@ -12,7 +12,7 @@ export class QueueManager {
 
     constructor(width: number) {
         this.width = width;
-        this.queue = math.zeros(this.width);
+        this.queue = math.zeros(this.width) as Matrix;
         this.normals = [Blocks.RED, Blocks.BLUE, Blocks.GREEN];
         this.specials = [Blocks.RED_BOMB, Blocks.BLUE_BOMB, Blocks.GREEN_BOMB, Blocks.SUPER_BOMB];
     }
@@ -30,7 +30,7 @@ export class QueueManager {
     }
 
     public reset(): void {
-        this.queue = math.zeros(this.width);
+        this.queue = math.zeros(this.width) as Matrix;
     }
 
     public getBlock(index: number): Block {

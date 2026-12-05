@@ -1,21 +1,18 @@
 'use client'
 
-import React, { useState, useEffect, useContext } from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 
 
 import ArticleList from '@/components/ArticleList/ArticleList';
 import { articleMetadata, articles, emptyArticleData, emojiWave } from '@/types/globals';
 import { useSearchParams } from 'next/navigation';
-import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Empty, Items } from '@/components/Article/ArticleHelper';
+import { Title, Subtitle1, Text } from '@/components/Article/ArticleHelper';
 
 
-const Home = (props:{
-    
-    }
-) => {
+const ArticlesContent = () => {
     const searchParams = useSearchParams();
-    let idDefined = searchParams.has('id');
+    const idDefined = searchParams.has('id');
     const id = Number(searchParams.get('id'))
     
     // const mode = useContext(ModeContext);
@@ -46,6 +43,14 @@ const Home = (props:{
             </div>
         )
     }
+}
+
+const Home = () => {
+    return (
+        <Suspense fallback={null}>
+            <ArticlesContent />
+        </Suspense>
+    );
 }
 
 export default Home;

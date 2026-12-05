@@ -1,10 +1,10 @@
 import React from 'react';
 
-import { Article, Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
+import { Article, Title, Subtitle1, Text, Img, Multi, Quote } from '@/components/Article/ArticleHelper';
 
 import mk8 from '@/../public/article3/mk8.avif'
 
-import green_shell from '@/../public/article3/greenshell.webp'
+// import green_shell from '@/../public/article3/greenshell.webp'
 import red_shell from '@/../public/article3/redshell.webp'
 import banana from '@/../public/article3/banana.webp'
 import bob_omb from '@/../public/article3/bobomb.webp'

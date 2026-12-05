@@ -1,5 +1,5 @@
-import { transform } from "next/dist/build/swc/generated-native";
 import type { Config } from "tailwindcss";
+import containerQueries from "@tailwindcss/container-queries";
 
 export default {
   content: [
@@ -118,6 +118,6 @@ export default {
     },
   },
   plugins: [
-    require('@tailwindcss/container-queries'),
+    containerQueries,
   ],
 } satisfies Config;

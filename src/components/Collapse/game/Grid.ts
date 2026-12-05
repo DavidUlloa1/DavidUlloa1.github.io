@@ -1,5 +1,5 @@
+import * as math from 'mathjs';
 import { Matrix } from 'mathjs';
-const math = require('mathjs');
 
 import { Block, BlockType, Color } from '../types/game.types';
 import { Blocks } from '../constants/blocks';
@@ -18,7 +18,7 @@ export class Grid {
     public slideDuration: number[];
 
     private state: number;
-    public updateFunc: any;
+    public updateFunc: ((state: number) => void) | null;
     public level: number;
     public period: number;
     public blocksTotal: number;
@@ -38,14 +38,14 @@ export class Grid {
 
     public showTrophyCallback: (() => void) | null;
 
-    constructor(width: number, height: number, updateFunc: any) {
+    constructor(width: number, height: number, updateFunc: ((state: number) => void) | null) {
         this.width = width;
         this.height = height;
         this.updateFunc = updateFunc;
 
-        this.grid = math.zeros(this.width, this.height);
-        this.prevGrid = math.zeros(this.width, this.height);
-        this.diff = math.zeros(this.width, this.height);
+        this.grid = math.zeros(this.width, this.height) as Matrix;
+        this.prevGrid = math.zeros(this.width, this.height) as Matrix;
+        this.diff = math.zeros(this.width, this.height) as Matrix;
         this.queueManager = new QueueManager(this.width);
         this.state = 0;
         this.level = 1;
@@ -54,7 +54,7 @@ export class Grid {
 
         this.cache = new Set<number>();
         this.fallDuration = [];
-        this.slideDuration = Array.from({length: this.width}, (x, i) => 0);
+        this.slideDuration = Array.from({length: this.width}, () => 0);
 
         this.soundManager = new SoundManager();
         this.paused = false;
@@ -83,7 +83,7 @@ export class Grid {
             }
         }
 
-        this.diff = math.zeros(this.width, this.height);
+        this.diff = math.zeros(this.width, this.height) as Matrix;
 
         for (let i = 0; i < this.width; i++) {
             for (let j = this.height-1; j > 0; j--) {
@@ -106,14 +106,14 @@ export class Grid {
     }
 
     public gravity(doList: boolean = false): Block[] | undefined {
-        let found = [];
+        const found = [];
         let foundFall = false;
         this.fallDuration = [];
-        this.slideDuration = Array.from({length: this.width}, (x, i) => 0);
+        this.slideDuration = Array.from({length: this.width}, () => 0);
         for (let i = 0; i < this.width; i++) {
             let head = 0;
             let foundEmpty = false;
-            let fallHeights = [];
+            const fallHeights = [];
             for (let j = 0; j < this.height; j++) {
                 if (this.prevGrid.get([i, j]) != 0 && this.grid.get([i, j]) == 0) {
                     this.diff.set([i, j], this.prevGrid.get([i, j]));
@@ -194,13 +194,12 @@ export class Grid {
     }
 
     public createCache(x: number, y: number): Set<number> {
-        let cache: Set<number> = new Set<number>();
+        const cache: Set<number> = new Set<number>();
         const value: Block = this.grid.get([x, y]);
 
         switch (value.type) {
             case BlockType.BLOCK: {
                 const queue: [number, number][] = new Array<[number, number]>();
-                const section: [number, number][] = new Array<[number, number]>();
                 const seen: Set<number> = new Set<number>();
 
                 queue.push([x, y]);
@@ -209,8 +208,8 @@ export class Grid {
 
                 while (queue.length > 0) {
                     const place = queue.shift()!;
-                    for (let i of [-1, 0, 1]) {
-                        for (let j of [-1, 0, 1]) {
+                    for (const i of [-1, 0, 1]) {
+                        for (const j of [-1, 0, 1]) {
                             if (i*j == 0 && i + j != 0) {
                                 try {
                                     const shift:[number, number] = [place[0] + i, place[1] + j];
@@ -230,7 +229,7 @@ export class Grid {
             case BlockType.BOMB: {
                 for (let i = 0; i < this.width; i++) {
                     for (let j = 0; j < this.height; j++) {
-                        let check = this.grid.get([i, j]);
+                        const check = this.grid.get([i, j]);
                         if (value.color != Color.NONE) {
                             if (check != 0 && (check.color == value.color || check == Blocks.SUPER_BOMB)) {
                                 cache.add(this.index([i, j]));
@@ -302,7 +301,7 @@ export class Grid {
         this.prevGrid = this.grid.clone();
         const value: Block = this.grid.get([x, y]);
 
-        this.cache.forEach((x: number, i: number) => {
+        this.cache.forEach((x: number) => {
             const check = this.grid.get(this.unindex(x)) as Block;
             if (check.type == BlockType.BLOCKER) {
                 this.soundManager.playSound(this.soundManager.coin_earned);
@@ -370,7 +369,7 @@ export class Grid {
                 this.didUpdate();
                 break;
             case BlockType.SCRAMBLER:
-                let found = this.gravity(true)!;
+                const found = this.gravity(true)!;
 
                 for (let i = 0; i < found.length-1; i++) {
                     const j = Math.floor(Math.random()*(found.length - i)) + i;
@@ -405,12 +404,12 @@ export class Grid {
         this.gameOver = true;
 
         this.soundManager.playSound(this.soundManager.you_lose);
-        this.soundManager.classic[1].stop();
+        this.soundManager.classic?.[1].stop();
         this.didUpdate();
     }
 
     public reset():void {
-        this.grid = math.zeros(this.width, this.height);
+        this.grid = math.zeros(this.width, this.height) as Matrix;
         this.queueManager.reset();
         this.level = 1;
         this.blocksTotal = 0;
@@ -425,10 +424,10 @@ export class Grid {
 
     public didUpdate(): void {
         this.state = Math.random();
-        this.updateFunc(this.state);
+        this.updateFunc?.(this.state);
     }
 
-    public set(x:number, y: number, value: any) {
+    public set(x:number, y: number, value: Block | 0) {
         math.subset(this.grid, math.index(x, y));
         this.grid.set([x, y], value);
     }

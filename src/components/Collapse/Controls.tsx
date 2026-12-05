@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { pausedIcon, mutedIcon } from './icons/gameIcons';
 import { Grid } from './game/Grid';
@@ -11,7 +11,7 @@ const Controls = (props:{
 ) => {
     const [level, setLevel] = useState<number>(1);
     const [muted, setMuted] = useState<boolean>(false);
-    const [paused, setPaused] = useState<boolean>(props.game.paused);
+    const [, setPaused] = useState<boolean>(props.game.paused);
     const [secsPassed, setSecsPassed] = useState<number>(0);
 
     const intervalRef = React.useRef<NodeJS.Timeout>();
@@ -41,14 +41,14 @@ const Controls = (props:{
             props.game.soundManager.playSound(props.game.soundManager.classic);
         }
         else {
-            props.game.soundManager.classic[1].pause();
+            props.game.soundManager.classic?.[1].pause();
         }
     }
 
     function pausedToggle() {
         props.game.paused = !props.game.paused;
         if (props.game.paused) {
-            props.game.soundManager.classic[1].pause();
+            props.game.soundManager.classic?.[1].pause();
         }
         props.game.didUpdate();
         setPaused(props.game.paused);

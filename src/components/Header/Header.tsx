@@ -7,8 +7,8 @@ import LightningButton from './LightningButton';
 const Header = (props:{
         text: string,
         mode: Mode,
-        setMode: any,
-        children?: any
+        setMode: (mode: Mode) => void,
+        children?: React.ReactNode
     }
 ) => {
     return (

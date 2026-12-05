@@ -1,6 +1,5 @@
 import React from 'react';
-import { Matrix } from 'mathjs';
-const math = require('mathjs');
+import * as math from 'mathjs';
 
 import { Grid } from './Grid';
 import Cell from '../Cell';
@@ -15,8 +14,8 @@ export function renderGrid(grid: Grid): React.ReactNode {
     
     const slideDelay = calculateSlideDelay(maxFallHeight);
     
-    let emptyArr = Array.from({length: grid.width}, (x, i) => i);
-    return emptyArr.map((x:any, i:number) => {
+    const emptyArr = Array.from({length: grid.width}, (x, i) => i);
+    return emptyArr.map((i) => {
         const slideDistance = grid.slideDuration[i] || 0;
         
         // Column slide animation starts after all blocks have finished falling
@@ -34,8 +33,8 @@ export function renderGrid(grid: Grid): React.ReactNode {
 }
 
 function renderColumn(grid: Grid, ind: number): React.ReactNode {
-    let emptyArr = Array.from({length: grid.height}, (x, i) => i);
-    return emptyArr.map((x:any, i: number) => {
+    const emptyArr = Array.from({length: grid.height}, (x, i) => i);
+    return emptyArr.map((i) => {
         if (grid.grid.get([ind, i]) != 0) {
             return (
                 <Cell key={i} block={grid.grid.get([ind, i])} pos={[ind, i]} game={grid}/>

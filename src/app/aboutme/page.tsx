@@ -1,14 +1,14 @@
 'use client'
 
-import React, { useContext } from 'react';
+import React from 'react';
 
-import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Empty, Items } from '@/components/Article/ArticleHelper';
+import { Title, Subtitle2, Text, Img, Multi, Quote, Items } from '@/components/Article/ArticleHelper';
 
 // import { ModeContext } from '@/types/globals';
-import { parseTagColor, flipMode, emptyArticleData, emojiWave } from '@/types/globals';
+import { emptyArticleData, emojiWave } from '@/types/globals';
 
 import prof_photo from '@/../public/prof_photo.jpg'
-import fresh_photo from '@/../public/fresh_photo.jpg'
+// import fresh_photo from '@/../public/fresh_photo.jpg'
 
 const Home = () => {
     const data = emptyArticleData('Coding');

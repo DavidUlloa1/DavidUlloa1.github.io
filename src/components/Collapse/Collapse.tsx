@@ -25,20 +25,17 @@ import { ensureKeyframes } from './utils/animationKeyframes';
 const game = new Grid(12, 15, null);
 game.layer(5);
 
-const Collapse = (props:{
-
-    }
-) => {
+const Collapse = () => {
     const [isMounted, setIsMounted] = useState<boolean>(false);
     const [active, setActive] = useState<boolean>(game.active);
-    const [state, setState] = useState<number>(0);
+    const [, setState] = useState<number>(0);
     const [showStartButton, setShowStartButton] = useState<boolean>(false);
     const [gameOverStall, setGameOverStall] = useState<boolean>(false);
     const [showTrophy, setShowTrophy] = useState<boolean>(false);
     
     game.soundManager.classic = useSound(classic, {
         onend: () => {
-            game.soundManager.classic[0]();
+            game.soundManager.classic?.[0]();
         }
     });
     game.soundManager.block_fall = useSound(block_fall);

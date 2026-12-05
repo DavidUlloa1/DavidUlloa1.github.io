@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 const NavButton = (props:{
         a: string,
-        children?: any
+        children?: React.ReactNode
     }
 ) => {
     return (

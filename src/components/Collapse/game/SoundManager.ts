@@ -1,24 +1,28 @@
+import type useSound from 'use-sound';
+
+export type Sound = ReturnType<typeof useSound>;
+
 export class SoundManager {
     public muted: boolean;
-    public classic: any;
-    public block_fall: any;
-    public hit_good: any;
-    public hit_bad: any;
-    public blocks_near_top: any;
-    public trophy_earned: any;
-    public next_block: any;
-    public next_line: any;
-    public bomb_explode: any;
-    public row_bomb: any;
-    public coin_earned: any;
-    public switcher: any;
-    public you_lose: any;
+    public classic: Sound | undefined;
+    public block_fall: Sound | undefined;
+    public hit_good: Sound | undefined;
+    public hit_bad: Sound | undefined;
+    public blocks_near_top: Sound | undefined;
+    public trophy_earned: Sound | undefined;
+    public next_block: Sound | undefined;
+    public next_line: Sound | undefined;
+    public bomb_explode: Sound | undefined;
+    public row_bomb: Sound | undefined;
+    public coin_earned: Sound | undefined;
+    public switcher: Sound | undefined;
+    public you_lose: Sound | undefined;
 
     constructor() {
         this.muted = true;
     }
 
-    public playSound(sound: any, delay: number = 0) {
+    public playSound(sound: Sound | undefined, delay: number = 0) {
         if (!this.muted && sound != undefined) {
             if (delay > 0) {
                 setTimeout(() => {
