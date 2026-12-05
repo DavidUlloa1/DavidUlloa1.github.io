@@ -4,7 +4,6 @@ import { flipMode } from '@/types/globals';
 import { parseBlockColor, parseBlockType } from './utils/blockUtils';
 import { Grid } from './game/Grid';
 
-// let cx = classNames.bind(styles);
 
 const Queue = (props:{
         game: Grid;

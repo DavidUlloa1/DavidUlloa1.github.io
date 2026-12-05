@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
+import { Article, Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
 
 import adMIT from '@/../public/article2/adMIT.png'
 
@@ -10,7 +10,7 @@ const Article2 = (props:{
     }
 ) => {
     return (
-        <div className='w-full max-w-3xl h-auto flex flex-col flex-nowrap p-4 gap-4 mb-16'>
+        <Article>
             <Title metadata={props.data} first={true}>The Essays That Got Me Into MIT</Title>
             <Img img={adMIT} />
             
@@ -183,7 +183,7 @@ const Article2 = (props:{
                  congue magna. Aliquam iaculis dapibus volutpat. Suspendisse mattis hendrerit maximus. 
                  Aenean ut viverra odio, sagittis rhoncus sem.
             </Text>
-        </div>
+        </Article>
     );
 }
 

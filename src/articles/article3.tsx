@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
+import { Article, Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
 
 import mk8 from '@/../public/article3/mk8.avif'
 
@@ -20,7 +20,7 @@ const Article3 = (props:{
     }
 ) => {
     return (
-        <div className='w-full max-w-3xl h-auto flex flex-col flex-nowrap p-4 gap-4 mb-16'>
+        <Article>
             <Title metadata={props.data} first={true}>How To Beat Your Friends At Mario Kart 8: Deluxe</Title>
             <Img img={mk8} />
 
@@ -106,7 +106,7 @@ const Article3 = (props:{
                 </Quote>
                 <Img img={super_horn} />
             </Multi>
-        </div>
+        </Article>
     );
 }
 

@@ -20,6 +20,14 @@ const applyBorder = (color: DavidColor) => {
     }
 }
 
+export const Article = (props:{children?: any}) => {
+    return (
+        <div className='w-full max-w-3xl h-auto flex flex-col flex-nowrap p-4 gap-4 mb-16'>
+            {props.children}
+        </div>
+    )
+}
+
 export const Title = (props:{metadata: ArticleMetadata, first?:boolean, children?: any}) => {
     return (
         <h1 className={`text-[1.8em] leading-[1.3em] border-l-[36px] pl-4 -ml-8 mt-2 font-bold ${applyBorder(parseTagColor(props.metadata.tags[0]))}`}>{props.children}</h1>

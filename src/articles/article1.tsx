@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
+import { Article, Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
 
 import { emojiWave } from '@/types/globals';
 
@@ -12,7 +12,7 @@ const Article1 = (props:{
     }
 ) => {
     return (
-        <div className='w-full max-w-3xl h-auto flex flex-col flex-nowrap p-4 gap-4 mb-16'>
+        <Article>
             <Title metadata={props.data} first={true}>About This Website</Title>
             <Quote>
                 How did you make it?
@@ -81,7 +81,7 @@ const Article1 = (props:{
             <Text>
                 Let me know if anything explodes. <span className='cursor-pointer' onMouseDown={() => emojiWave('👍')}>👍</span>
             </Text>
-        </div>
+        </Article>
     );
 }
 

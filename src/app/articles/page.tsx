@@ -3,15 +3,12 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { notFound } from 'next/navigation';
 
-// import styles from './page.module.css';
-import classNames from 'classnames/bind';
 
 import ArticleList from '@/components/ArticleList/ArticleList';
 import { articleMetadata, articles, emptyArticleData, emojiWave } from '@/types/globals';
 import { useSearchParams } from 'next/navigation';
 import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Empty, Items } from '@/components/Article/ArticleHelper';
 
-// let cx = classNames.bind(styles)
 
 const Home = (props:{
     

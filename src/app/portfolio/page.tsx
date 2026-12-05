@@ -3,7 +3,6 @@
 import React, { useContext } from 'react';
 // import { Document } from 'react-pdf';
 
-// import styles from './page.module.css'
 import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Empty, Items } from '@/components/Article/ArticleHelper';
 import ArticleList from '@/components/ArticleList/ArticleList';
 
