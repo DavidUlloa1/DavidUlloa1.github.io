@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useContext } from 'react';
-import styles from './page.module.css'
 
 // import Intro from '@/components/Intro/Intro'
 import Collapse from '@/components/Collapse/Collapse';

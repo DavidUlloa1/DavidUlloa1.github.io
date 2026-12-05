@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect, createServerContext, useContext } from 'react';
-import styles from './page.module.css'
 // import { ModeContext } from '@/types/globals';
 
 import Header from '@/components/Header/Header'
