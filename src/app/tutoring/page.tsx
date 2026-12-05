@@ -2,26 +2,17 @@
 
 import React, { useContext } from 'react';
 
-import styles from './page.module.css'
 import { Title } from '@/components/Article/ArticleHelper';
 
 import { emptyArticleData, emojiWave } from '@/types/globals';
 
 const Home = () => {
-    const style = {
-        paddingTop: '20vh',
-        textAlign: 'center'
-    } as React.CSSProperties;
-
     const data = emptyArticleData('Climate');
 
     return (
-        // <div style={style}>
-        //     <h1>Under Construction <span className={styles.emoji} onMouseDown={() => emojiWave('🛠️')}>🛠️</span></h1>
-        // </div>
-        <div className={styles.container}>
+        <div className='w-full max-w-3xl h-auto flex flex-col flex-nowrap p-4 gap-4 mb-16'>
             <Title metadata={data}>Tutoring</Title>
-            <h1 style={style}>Under Construction <span className={styles.emoji} onMouseDown={() => emojiWave('🛠️')}>🛠️</span></h1>
+            <h1 className='pt-[20vh] text-center text-[2em] font-bold'>Under Construction <span className='cursor-pointer' onMouseDown={() => emojiWave('🛠️')}>🛠️</span></h1>
         </div>
     );
 }

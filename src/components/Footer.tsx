@@ -1,21 +1,12 @@
-import React, { useState, useEffect } from 'react';
-
-import styles from './styles/Footer.module.css'
-import classNames from 'classnames/bind';
-
-let cx = classNames.bind(styles)
+import React from 'react';
 
 const Footer = (props:{
         mode: Mode,
         text?: any
     }
 ) => {
-    const style = {
-        color: `var(--${props.mode}-secondary)`
-    } as React.CSSProperties;
-    
     return (
-        <div className={styles.container} style={style}>{props.text}</div>
+        <div className='w-full max-w-screen-lg text-center text-xs mt-auto text-light-text-2 dark:text-dark-text-2 py-4'>{props.text}</div>
     );
 }
 

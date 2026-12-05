@@ -1,34 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import Link from 'next/link'
 
-import styles from './styles/NavButton.module.css';
-import classNames from 'classnames/bind';
-
-let cx = classNames.bind(styles)
-
 const NavButton = (props:{
-        text: string,
-        a: string
+        a: string,
+        children?: any
     }
 ) => {
-    const [hover, setHover] = useState(false);
-
-    let style = cx({
-        'container': true,
-        'hover': hover,
-    })
-
-    function toggleHover(value: boolean) {
-        return function() {
-            setHover(value);
-        }
-    }
-
     return (
         <Link href={props.a}>
-            <div className={style} onMouseEnter={toggleHover(true)} onMouseLeave={toggleHover(false)}>
-                {props.text}
+            <div className="h-full w-20 mx-2 gap-2 text-center text-base font-normal hover:font-bold hover:cursor-pointer">
+                {props.children}
             </div>
         </Link>
     );

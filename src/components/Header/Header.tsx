@@ -1,13 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 import Link from 'next/link'
 
-import styles from './styles/Header.module.css';
-import classNames from 'classnames/bind';
-
 import LightningButton from './LightningButton';
-
-let cx = classNames.bind(styles)
 
 const Header = (props:{
         text: string,
@@ -16,17 +11,13 @@ const Header = (props:{
         children?: any
     }
 ) => {
-    const style = {
-        color: `var(--${props.mode}-primary)`
-    } as React.CSSProperties
-
     return (
-        <div className={styles.container} style={style}>
-            <div className={styles.headerText}>
+        <div className='w-full text-2xl text-light-text-main dark:text-dark-text-main font-semibold text-center flex justify-between items-center mb-8'>
+            <div className='h-full w-auto text-2xl font-bold text-center flex items-center p-4'>
                 <Link href={'/'}>{props.text}</Link>
                 <LightningButton mode={props.mode} setMode={props.setMode} />
             </div>
-            <div className={styles.navContainer}>
+            <div className={`w-1/2 flex justify-end`}>
                 {props.children}
             </div>
         </div>

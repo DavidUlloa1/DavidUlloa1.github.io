@@ -1,9 +1,0 @@
-.container {
-    width: 100vw;
-    min-height: 100vh;
-    background-repeat: no-repeat;
-    background-size: cover;
-    display: flex;
-    flex-flow: column nowrap;
-    align-items: center;
-}

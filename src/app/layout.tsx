@@ -2,26 +2,22 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 
-import Layout2 from './layout2';
+import TrueLayout from './trueLayout';
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'David Ulloa',
-  description: 'Personal website',
+  description: 'Welcome, internet traveler',
 }
 
 export default function RootLayout(props: any) {
-  const style = {
-    width: '100vw',
-  } as React.CSSProperties;
-
   return (
     <html lang="en">
-      <body style={style}>
-        <Layout2>
+      <body className='w-full'>
+        <TrueLayout>
           {props.children}
-        </Layout2>
+        </TrueLayout>
       </body>
     </html>
   )

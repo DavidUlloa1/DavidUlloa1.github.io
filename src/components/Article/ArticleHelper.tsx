@@ -1,81 +1,76 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React from 'react';
 
-import styles from './ArticleHelper.module.css';
-import classNames from 'classnames/bind';
-
-import { ModeContext, parseTagColor, flipMode } from '@/types/globals';
+import { parseTagColor } from '@/types/globals';
 import { StaticImageData } from 'next/image';
 
-let cx = classNames.bind(styles)
+const applyBorder = (color: DavidColor) => {
+    switch(color) {
+        case 'gold': return 'border-dv-gold'
+        case 'yellow': return 'border-dv-yellow'
+        case 'pink': return 'border-dv-pink'
+        case 'light-blue': return 'border-dv-light-blue'
+        case 'orange': return 'border-dv-orange'
+        case 'green': return 'border-dv-green'
+        case 'purple': return 'border-dv-purple'
+        case 'red': return 'border-dv-red'
+        case 'silver': return 'border-dv-silver'
+        case 'blue': return 'border-dv-blue'
+        case 'sand': return 'border-dv-sand'
+        case 'none': return 'border-black dark:border-white'
+    }
+}
 
 export const Title = (props:{metadata: ArticleMetadata, first?:boolean, children?: any}) => {
-    const hStyle = {
-        marginTop: '32px',
-        borderColor: `var(--${parseTagColor(props.metadata.tags[0])})`,
-    } as React.CSSProperties
     return (
-        <h1 className={styles.title} style={hStyle}>{props.children}</h1>
+        <h1 className={`text-[1.8em] leading-[1.3em] border-l-[36px] pl-4 -ml-8 mt-2 font-bold ${applyBorder(parseTagColor(props.metadata.tags[0]))}`}>{props.children}</h1>
     )
 }
 
 export const Subtitle1 = (props:{metadata: ArticleMetadata, children?: any}) => {
-    const hStyle = {
-        borderColor: `var(--${parseTagColor(props.metadata.tags[0])})`,
-    } as React.CSSProperties
     return (
-        <h2 className={styles.subtitle1} style={hStyle}>{props.children}</h2>
+        <h2 className={`leading-[1.3em] font-bold text-[1.57em] mt-8 border-b-2 w-auto ${applyBorder(parseTagColor(props.metadata.tags[0]))}`}>{props.children}</h2>
     )
 }
 
 export const Subtitle2 = (props:{children?: any}) => {
     return (
-        <h3 className={styles.subtitle2}><i>{props.children}</i></h3>
+        <h3 className='leading-[1.3em] text-[1.33em] mt-2 -mb-2 font-bold'><i>{props.children}</i></h3>
     )
 }
 
-export const Text = (props:{mode: Mode, children?: any}) => {
-    const pStyle = {
-        color: `var(--${props.mode}-secondary)`
-    } as React.CSSProperties
+export const Text = (props:{children?: any}) => {
     return (
-        <p className={styles.text} style={pStyle}>{props.children}</p>
+        <p className="text-light-text-2 dark:text-dark-text-2 w-full text-[1.1em] leading-[1.65em]">{props.children}</p>
     )
 }
 
-export const Items = (props:{mode: Mode, children?: any}) => {
-    const ulStyle = {
-        color: `var(--${props.mode}-secondary)`
-    } as React.CSSProperties
-
+export const Items = (props:{children?: any}) => {
     function wrapper() {
         try {
             return props.children.map((x:any, i: number) => {
                 if (React.isValidElement(x) && x.type === Items) return <>{x}</>
                 else {
                     return (
-                        <li key={i} style={ulStyle} className={styles.li}>{x}</li>
+                        <li key={i} className='leading-6 text-light-text-2 dark:text-dark-text-2'>{x}</li>
                     )
                 }
             })
         }
         catch {
-            return <li style={ulStyle}>{props.children}</li>
+            return <li className='text-light-text-2 dark:text-dark-text-2'>{props.children}</li>
         }
     }
     return (
-        <ul className={`${styles.ul}`}>
+        <ul className={`block list-disc mx-0 pl-10 w-full`}>
             {wrapper()}
         </ul>
     )
 }
 
 export const Img = (props: {img: StaticImageData, doPadding?:boolean}) => {
-    let style = cx({
-        'maxDiv': props.doPadding != false,
-    })
     return (
-        <div className={style}>
-            <img src={props.img.src} className={styles.img} />
+        <div className={`${props.doPadding ? 'w-full h-auto flex justify-center items-center p-2' : ''}`}>
+            <img src={props.img.src} className='object-contain max-w-full max-h-full w-auto h-auto' />
         </div>
     )
 }
@@ -89,47 +84,40 @@ export const Multi = (props: {pattern?: number[], forceHorizontal?: boolean, chi
             } as React.CSSProperties
 
             return (
-                <div key={i} className={styles.multiContainer} style={style}>
+                <div key={i} className='p-2 flex flex-col flex-nowrap items-center gap-4 @lg:w-full' style={style}>
                     {x}
                 </div>
             )
         })
     }
     return (
-        <div className={styles.multiDivWrapper}>
-            <div className={styles.multiDiv}>
+        <div className='h-auto w-full contain-inline-size @container'>
+            <div className='h-full w-full flex flex-col justify-center items-center gap-2 @lg:flex-row @container'>
                 {wrapper(props.children)}
             </div>
         </div>
     )
 }
 
-export const Quote = (props:{mode: Mode, removeStyle?: boolean, children?: any}) => {
-    const style = {
-        color: `var(--${props.mode}-primary)`,
-        backgroundColor: `var(--${props.mode}-entry)`
-    }
+export const Quote = (props:{removeStyle?: boolean, children?: any}) => {
     return (
-        <div className={`${styles.maxDiv} ${styles.left}`}>
-            <div className={styles.quote} style={style}>
+        <div className={`w-full h-auto flex items-center p-2 text-light-text-main dark:text-dark-text-main`}>
+            <div className="bg-light-quote dark:bg-dark-quote p-4 rounded-2xl text-[1.1em] leading-[1.65em]">
                 {props.removeStyle ? props.children : <i>"{props.children}"</i>}
             </div>
         </div>
     )
 }
 
-export const Gap = (props:{px: number}) => {
-    const style = {
-        height: `${props.px}px`
-    }
+export const Gap = () => {
     return (
-        <div className={styles.gap} style={style}></div>
+        <div className='w-full h-4'></div>
     )
 }
 
 export const Empty = (props:{children?: any}) => {
     return (
-        <div className={styles.maxDiv}>
+        <div className='w-full h-auto flex justify-center items-center p-2'>
             {props.children}
         </div>
     )

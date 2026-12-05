@@ -1,8 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React from 'react';
 
-import classNames from 'classnames/bind';
-
-import styles from '@/components/Article/ArticleHelper.module.css'
 import { Title, Subtitle1, Subtitle2, Text, Img, Multi, Quote, Gap } from '@/components/Article/ArticleHelper';
 
 import adMIT from '@/../public/article2/adMIT.png'
@@ -13,13 +10,13 @@ const Article2 = (props:{
     }
 ) => {
     return (
-        <div className={`${styles.container}`}>
+        <div className='w-full max-w-3xl h-auto flex flex-col flex-nowrap p-4 gap-4 mb-16'>
             <Title metadata={props.data} first={true}>The Essays That Got Me Into MIT</Title>
             <Img img={adMIT} />
             
             <Subtitle1 metadata={props.data}>Essay #1</Subtitle1>
             <Subtitle2>We know you lead a busy life, full of activities, many of which are required of you. Tell us about something you do simply for the pleasure of it.</Subtitle2>
-            <Quote mode={props.mode}>
+            <Quote>
                 Almost every night, I love to curl up with a nice problem I’ve concocted and
                 try to solve it. When I find one, I’ll grab my large whiteboard and sit cross-legged 
                 on my bed with the board sprawled before me. Then I’ll go to work
@@ -29,7 +26,7 @@ const Article2 = (props:{
                 it, and then shove everything off my bed and go to sleep because it’s
                 probably 2am at that point.
             </Quote>
-            <Text mode={props.mode}>
+            <Text>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent malesuada lectus eget
                  augue accumsan, non finibus leo pulvinar. Aenean eleifend lorem et ultricies eleifend. 
                  In hac habitasse platea dictumst. Donec nec felis porttitor, accumsan purus quis, 
@@ -41,7 +38,7 @@ const Article2 = (props:{
             
             <Subtitle1 metadata={props.data}>Essay #2</Subtitle1>
             <Subtitle2>Although you may not yet know what you want to major in, which department or program at MIT appeals to you and why?</Subtitle2>
-            <Quote mode={props.mode}>
+            <Quote>
                 MIT’s AeroAstro program provides awesome opportunities to match my insatiable
                 desire to learn. Beyond the flexibility of the curriculum, which allows me to
                 either take the primary course 16 or do a concentration of my choice in 16-ENG, 
@@ -51,7 +48,7 @@ const Article2 = (props:{
                 graduate, I can pursue my own ideas through UROP, an internship over the
                 summer or IAP, or the many on-campus makerspaces (if I double-major).
             </Quote>
-            <Text mode={props.mode}>
+            <Text>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent malesuada lectus eget
                  augue accumsan, non finibus leo pulvinar. Aenean eleifend lorem et ultricies eleifend. 
                  In hac habitasse platea dictumst. Donec nec felis porttitor, accumsan purus quis, 
@@ -67,7 +64,7 @@ const Article2 = (props:{
                 from tackling the world’s biggest challenges to being a good friend. Describe one way in which you have contributed to your
                 community, whether in your family, the classroom, your neighborhood, etc. (200-250 words)
             </Subtitle2>
-            <Quote mode={props.mode}>
+            <Quote>
                 One afternoon after school, I was helping a classmate with her math homework.
                 After struggling with a question for a bit, she politely asked me, “David, do
                 you ever think we’re dumb for not knowing this stuff?” Of course, I could
@@ -91,7 +88,7 @@ const Article2 = (props:{
                 Whenever I think of those moments, I remember the smiles on people’s faces.
                 Not only that, but I remember how much I helped them grow, and I smile.
             </Quote>
-            <Text mode={props.mode}>
+            <Text>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent malesuada lectus eget
                  augue accumsan, non finibus leo pulvinar. Aenean eleifend lorem et ultricies eleifend. 
                  In hac habitasse platea dictumst. Donec nec felis porttitor, accumsan purus quis, 
@@ -106,7 +103,7 @@ const Article2 = (props:{
                 Describe the world you come from; for example, your family, clubs, school, community, city, or town. How has that world shaped your
                  dreams and aspirations?
             </Subtitle2>
-            <Quote mode={props.mode}>
+            <Quote>
                 Growing up, my dad was my world. On weekdays after school and Saturday, I
                 would return home to find my dad working in the backyard, lugging lumber or
                 metal pipes around for his latest contraption, tinkering with some airconditioning parts for his job, or being eaten alive by a car, and go out to
@@ -127,7 +124,7 @@ const Article2 = (props:{
                 because I know that everything I work for now will be worth it once I achieve
                 my goals, no matter how many shirts it takes.
             </Quote>
-            <Text mode={props.mode}>
+            <Text>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent malesuada lectus eget
                  augue accumsan, non finibus leo pulvinar. Aenean eleifend lorem et ultricies eleifend. 
                  In hac habitasse platea dictumst. Donec nec felis porttitor, accumsan purus quis, 
@@ -142,7 +139,7 @@ const Article2 = (props:{
                 Tell us about the most significant challenge you’ve faced or something important that didn’t go according to plan. How did you manage
                  the situation?
             </Subtitle2>
-            <Quote mode={props.mode}>
+            <Quote>
                 I walked into fourth-period physics full of motivation and optimism: I felt
                 ready to take on anything. That was until I met my teacher. Because he was
                 new to the school, he had my benefit of the doubt. For about a week.<br></br><br></br>
@@ -166,7 +163,7 @@ const Article2 = (props:{
                 other people whom I frequently helped also passed. Learning that I had such a
                 positive impact on them will remain one of my favorite high school memories.
             </Quote>
-            <Text mode={props.mode}>
+            <Text>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent malesuada lectus eget
                  augue accumsan, non finibus leo pulvinar. Aenean eleifend lorem et ultricies eleifend. 
                  In hac habitasse platea dictumst. Donec nec felis porttitor, accumsan purus quis, 
@@ -177,7 +174,7 @@ const Article2 = (props:{
             </Text>
 
             <Subtitle1 metadata={props.data}>Conclusion</Subtitle1>
-            <Text mode={props.mode}>
+            <Text>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent malesuada lectus eget
                  augue accumsan, non finibus leo pulvinar. Aenean eleifend lorem et ultricies eleifend. 
                  In hac habitasse platea dictumst. Donec nec felis porttitor, accumsan purus quis, 

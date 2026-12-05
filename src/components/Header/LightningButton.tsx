@@ -1,28 +1,10 @@
-import React, { useState, useEffect } from 'react';
-
-import styles from './styles/LightningButton.module.css';
-import classNames from 'classnames/bind';
-
-let cx = classNames.bind(styles)
+import React from 'react';
 
 const LightningButton = (props:{
         mode: Mode,
         setMode: any
     }
 ) => {
-    const [hover, setHover] = useState(false);
-
-    let hoverStyle = cx({
-        'container': true,
-        'hover': hover,
-    })
-
-    function toggleHover(value: boolean) {
-        return function() {
-            setHover(value);
-        }
-    }
-
     function switchMode() {
         props.setMode(props.mode == 'light' ? 'dark' : 'light');
     }
@@ -51,12 +33,9 @@ const LightningButton = (props:{
             )
         }
     }
-    const style = {
-        color: `var(--${props.mode}-primary)`
-    } as React.CSSProperties
 
     return (
-        <div className={hoverStyle} style={style} onMouseEnter={toggleHover(true)} onMouseLeave={toggleHover(false)}>
+        <div className='flex justify-center items-center ml-3 hover:cursor-pointer'>
             {display()}
         </div>
     );
