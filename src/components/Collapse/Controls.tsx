@@ -1,14 +1,8 @@
 import React, { useContext, useState, useEffect } from 'react';
 
-import { pausedIcon, mutedIcon } from './CollapseData';
+import { pausedIcon, mutedIcon } from './icons/gameIcons';
+import { Grid } from './game/Grid';
 
-import styles from './styles/Controls.module.css';
-import classNames from 'classnames/bind';
-
-import { ModeContext } from '@/types/globals';
-import { Grid } from './CollapseData';
-
-let cx = classNames.bind(styles);
 
 const Controls = (props:{
         game: Grid;
@@ -19,8 +13,6 @@ const Controls = (props:{
     const [muted, setMuted] = useState<boolean>(false);
     const [paused, setPaused] = useState<boolean>(props.game.paused);
     const [secsPassed, setSecsPassed] = useState<number>(0);
-
-    const mode = useContext(ModeContext);
 
     const intervalRef = React.useRef<NodeJS.Timeout>();
 
@@ -42,33 +34,34 @@ const Controls = (props:{
     }, [secsPassed, level]);
 
     function muteToggle() {
-        setMuted(!muted);
-        props.game.muted = muted;
-        if (!props.game.muted) {
-            props.game.playSound(props.game.classic);
+        const newMuted = !muted;
+        setMuted(newMuted);
+        props.game.soundManager.muted = newMuted;
+        if (!newMuted) {
+            props.game.soundManager.playSound(props.game.soundManager.classic);
         }
         else {
-            props.game.classic[1].pause();
+            props.game.soundManager.classic[1].pause();
         }
     }
 
     function pausedToggle() {
         props.game.paused = !props.game.paused;
         if (props.game.paused) {
-            props.game.classic[1].pause();
+            props.game.soundManager.classic[1].pause();
         }
         props.game.didUpdate();
         setPaused(props.game.paused);
     }
 
     return (
-        <div className={styles.container}>
-            <div className={styles.textLeft}>Level: {props.game.level}</div>
-            <div className={styles.console}>
-                <div className={styles.icon} onClick={muteToggle}>{mutedIcon(muted, mode)}</div>
-                <div id="pause" className={styles.icon} onClick={pausedToggle}>{pausedIcon(props.game.paused, mode)}</div>
+        <div className='w-full h-[40px] flex font-bold text-center'>
+            <div className=' h-full w-1/3 flex items-center justify-center'>Level: {props.game.level}</div>
+            <div className='h-full flex w-1/3 justify-center'>
+                <div className="h-full aspect-square flex justify-center items-center cursor-pointer" onClick={muteToggle}>{mutedIcon(props.game.soundManager.muted)}</div>
+                <div id="pause" className="h-full aspect-square flex justify-center items-center cursor-pointer" onClick={pausedToggle}>{pausedIcon(props.game.paused)}</div>
             </div>
-            <div className={styles.textRight}>{props.game.blocksTotal} blocks</div>
+            <div className='h-full w-1/3 flex items-center justify-center'>{props.game.blocksTotal} blocks</div>
         </div>
     );
 }

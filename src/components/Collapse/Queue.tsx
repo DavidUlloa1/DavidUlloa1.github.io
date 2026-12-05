@@ -1,15 +1,10 @@
 import React, { useContext, useState, useEffect } from 'react';
 
 import { flipMode } from '@/types/globals';
-import { parseBlockColor, parseBlockType } from './CollapseData';
+import { parseBlockColor, parseBlockType } from './utils/blockUtils';
+import { Grid } from './game/Grid';
 
-import styles from './styles/Queue.module.css';
-import classNames from 'classnames/bind';
-
-import { ModeContext } from '@/types/globals';
-import { Grid } from './CollapseData';
-
-let cx = classNames.bind(styles);
+// let cx = classNames.bind(styles);
 
 const Queue = (props:{
         game: Grid;
@@ -25,12 +20,12 @@ const Queue = (props:{
                 setVisible((visible + 1) % (props.game.width + 1));
                 if (visible == props.game.width) {
                     if (props.game.pushQueue() == undefined) {
-                        props.game.playSound(props.game.next_line);
+                        props.game.soundManager.playSound(props.game.soundManager.next_line);
                     }
                     props.game.didUpdate();
                 }
                 else {
-                    props.game.playSound(props.game.next_block);
+                    props.game.soundManager.playSound(props.game.soundManager.next_block);
                 }
             }
         }, props.period);
@@ -38,11 +33,9 @@ const Queue = (props:{
         return () => clearInterval(intervalRef.current);
     }, [visible]);
 
-    const mode = useContext(ModeContext);
-
     function advance() {
         if (props.game.pushQueue() == undefined) {
-            props.game.playSound(props.game.next_line);
+            props.game.soundManager.playSound(props.game.soundManager.next_line);
         }
         props.game.didUpdate();
         setVisible(0);
@@ -55,15 +48,15 @@ const Queue = (props:{
 
         let emptyArr = Array.from({length: props.game.width}, (x, i) => i);
         return emptyArr.map((x:any, i:number) => {
-            const block = props.game.queue.get([i]);
+            const block = props.game.queueManager.getBlock(i);
             const color = parseBlockColor(block);
-            const style = {
-                backgroundColor: color != 'none' ?  `var(--${color})` : `var(--${flipMode(mode)}-entry)`
-            }
+            // const style = {
+            //     backgroundColor: color != 'none' ?  `var(--${color})` : `var(--${flipMode(mode)}-entry)`
+            // }
             return (
-                <div className={styles.column} style={colStyle} key={i}>
+                <div className='aspect-square p-[1px]' style={colStyle} key={i}>
                     {i < visible ? (
-                        <div className={styles.segment} style={style}>
+                        <div className={`w-full aspect-square rounded-[4px] flex justify-center items-center ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color}`}>
                             {parseBlockType(block)}
                         </div>
                     ) : null}
@@ -73,7 +66,7 @@ const Queue = (props:{
     }
 
     return (
-        <div className={styles.container} onClick={advance}>
+        <div className='h-auto w-full max-w-[600px] mt-4 flex outline outline-2 outline-gray-500 hover:outline-dv-orange hover:cursor-pointer' onClick={advance}>
             {preview()}
         </div>
     );

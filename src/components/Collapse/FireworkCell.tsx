@@ -1,35 +1,46 @@
-import React, { useContext } from 'react';
+// import React from 'react';
 
-import { flipMode } from '@/types/globals';
-import { parseBlockColor, Block, parseBlockType } from './CollapseData';
+// import { parseBlockColor, parseBlockType } from './utils/blockUtils';
+// import { Block } from './types/game.types';
+// import { getFallAnim } from './utils/animationUtils';
+// import { Grid } from './game/Grid';
 
-import styles from './styles/FireworkCell.module.css';
-import classNames from 'classnames/bind';
+// const FireworkCell = (props:{
+//         pos: [number, number];
+//         block: Block;
+//         game: Grid;
+//     }
+// ) => {
+//     const color = parseBlockColor(props.block);
 
-import { ModeContext } from '@/types/globals';
+//     const fallHeight = props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : 0
+//     const rotation = Math.floor(Math.random() * 31) - 15;
 
-let cx = classNames.bind(styles);
+//     const animData = getFallAnim(fallHeight)
+//     const animation = {
+//         // animationName: animData[0],
+//         animationDuration: `${animData[1]}s`,
+//         animationFillMode: 'backwards'
+//     } as React.CSSProperties;
 
-const FireworkCell = (props:{
-        pos: [number, number];
-        block: Block;
-        game: any;
-    }
-) => {
-    const mode = useContext(ModeContext);
-    const color = parseBlockColor(props.block);
+//     return (
+//         // <div className={containerClasses} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
+//         // <div className={`w-full aspect-square p-[1px] animate-[fall_2s_1]`} style={{animationIterationCount: props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : 0, }} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
+//         // <div className={`w-full aspect-square p-[1px] transition-transform ease-linear ${animData[0]}`} style={animation} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
+//         //     <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color} ${props.game.validCache() && props.game.cache.has(props.game.index(props.pos)) ? 'ring-2 ring-black dark:ring-white cursor-pointer' : ''}`}>
+//         //         {parseBlockType(props.block)}
+//         //         {/* {props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : ''} */}
+//         //         {/* {props.game.slideDuration[props.pos[0]]} */}
+//         //     </div>
+//         // </div>
+//         <div className={`w-full aspect-square p-[1px] animate-despawn transition-transform ease-linear pointer-events-none`}>
+//             <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color}`} style={{ transform: `rotate(${rotation}deg)` }}>
+//                 {parseBlockType(props.block)}
+//                 {/* {props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : ''} */}
+//                 {/* {props.game.slideDuration[props.pos[0]]} */}
+//             </div>
+//         </div>
+//     );
+// }
 
-    const style = {
-        // backgroundColor: color != 'none' ?  `var(--${color})` : `var(--${flipMode(mode)}-entry)`
-        backgroundColor: '#ffffff'
-    }
-
-    return (
-        <div className={styles.container}>
-            <div className={styles.firework}>
-            </div>
-        </div>
-    );
-}
-
-export default FireworkCell;
+// export default FireworkCell;

@@ -1,79 +1,55 @@
-import React, { useContext } from 'react';
+import React from 'react';
 
-import { flipMode } from '@/types/globals';
-import { parseBlockColor, Block, parseBlockType, BlockType } from './CollapseData';
-
-import styles from './styles/Cell.module.css';
-import fireworkStyles from './styles/FireworkCell.module.css'
-import classNames from 'classnames/bind';
-
-import { ModeContext } from '@/types/globals';
-
-let cx = classNames.bind(styles);
+import { parseBlockColor, parseBlockType } from './utils/blockUtils';
+import { Block } from './types/game.types';
+import { generateBlockAnimation, calculateSlideDelay } from './utils/animationUtils';
+import { useCellInteractions } from './hooks/useCellInteractions';
+import { Grid } from './game/Grid';
 
 const Cell = (props:{
         pos: [number, number];
         block: Block;
-        game: any;
-        sparkle?: Block;
+        game: Grid;
     }
 ) => {
-    const mode = useContext(ModeContext);
     const color = parseBlockColor(props.block);
+    const { goClear, setCache, deleteCache, checkChange } = useCellInteractions(props.game, props.pos);
 
-    const style = {
-        backgroundColor: color != 'none' ?  `var(--${color})` : `var(--${flipMode(mode)}-entry)`
-    }
+    const fallHeight = props.game.fallDuration.length > 0 && props.game.fallDuration[props.pos[0]] 
+        ? props.game.fallDuration[props.pos[0]][props.pos[1]] || 0 
+        : 0;
+    
+    // const slideDistance = props.game.slideDuration[props.pos[0]] || 0;
+    
+    // Calculate slide delay based on max fall height in the column
+    // const maxFallHeight = props.game.fallDuration.length > 0 && props.game.fallDuration[props.pos[0]]
+    //     ? Math.max(...props.game.fallDuration[props.pos[0]], 0)
+    //     : 0;
+    // const slideDelay = calculateSlideDelay(maxFallHeight);
 
-    let sparkleColor;
-    if (props.sparkle) sparkleColor = parseBlockColor(props.sparkle);
-    const sparkles = {
-        // background: ""
-        // background: "radial-gradient(circle, #ff0 0.2vmin, #0000 0) 50% 00%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 00% 50%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 50% 99%, radial-gradient(circle, #ff0 0.2vmin, #0000 0) 99% 50%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 80% 90%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 95% 90%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 10% 60%, radial-gradient(circle, #ff0 0.2vmin, #0000 0) 31% 80%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 80% 10%, radial-gradient(circle, #ff0 0.2vmin, #0000 0) 90% 23%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 45% 20%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 13% 24%"
-    }
-
-    function setCache() {
-        if (!props.game.cache.has(props.game.index(props.pos)) || props.game.cacheHead != props.block) {
-            props.game.createCache(props.pos[0], props.pos[1]);
-            props.game.didUpdate();
-        }
-    }
-
-    function deleteCache() {
-        props.game.cache.clear();
-        props.game.didUpdate();
-    }
-
-    function checkChange() {
-        if (props.game.cache.size == 0) {
-            setCache();
-        }
-    }
-
-    function goClear() {
-        if (props.game.cache.has(props.game.index(props.pos))) {
-            props.game.clear(props.pos[0], props.pos[1]);
-        }
-    }
-
-    let classes = cx({
-        'visible': true,
-        'highlight': props.game.cache.has(props.game.index(props.pos)) && !(props.block.type == BlockType.BLOCK && props.game.cache.size < 3)
-    })
-
-    let containerClasses = cx({
-        'container': true,
-        // 'point': props.game.cache.has(props.game.index(props.pos)) && !(props.block.type == BlockType.BLOCK && props.game.cache.size < 3)
-    })
+    // Generate dynamic animation
+    const animation = generateBlockAnimation(fallHeight);
 
     return (
-        <div className={containerClasses} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
-            <div className={classes} style={style}>
-                {/* <style dangerouslySetInnerHTML={{__html: `#firework, #firework:before, #firework:after {background: radial-gradient(circle, #ff0 0.2vmin, #0000 0) 50% 00%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 00% 50%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 50% 99%, radial-gradient(circle, #ff0 0.2vmin, #0000 0) 99% 50%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 80% 90%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 95% 90%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 10% 60%, radial-gradient(circle, #ff0 0.2vmin, #0000 0) 31% 80%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 80% 10%, radial-gradient(circle, #ff0 0.2vmin, #0000 0) 90% 23%, radial-gradient(circle, #ff0 0.3vmin, #0000 0) 45% 20%, radial-gradient(circle, #ff0 0.5vmin, #0000 0) 13% 24%;}`}}></style> */}
-                {props.sparkle ? <div id="firework" style={sparkles} className={fireworkStyles.firework}></div> : null}
+        <div 
+            className={`w-full aspect-square p-[1px]`} 
+            style={animation.style}
+            onMouseEnter={setCache} 
+            onMouseMove={checkChange} 
+            onMouseLeave={deleteCache} 
+            onMouseDown={goClear}
+        >
+            <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color} ${props.game.validCache() && props.game.cache.has(props.game.index(props.pos)) ? 'ring-2 ring-black dark:ring-white cursor-pointer' : ''}`}>
                 {parseBlockType(props.block)}
             </div>
         </div>
+        // <div className={`w-full aspect-square p-[1px] animate-despawn transition-transform ease-linear pointer-events-none`}>
+        //     <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color}`} style={{ transform: `rotate(${rotation}deg)` }}>
+        //         {parseBlockType(props.block)}
+        //         {/* {props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : ''} */}
+        //         {/* {props.game.slideDuration[props.pos[0]]} */}
+        //     </div>
+        // </div>
     );
 }
 
