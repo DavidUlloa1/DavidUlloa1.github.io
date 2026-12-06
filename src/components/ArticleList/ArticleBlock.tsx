@@ -29,7 +29,8 @@ const Tag = (props:{cat:Category}) => {
 }
 
 const ArticleBlock = (props:{
-        metadata: ArticleMetadata
+        metadata: ArticleMetadata,
+        onHover?: (cat: Category) => void
     }
 ) => {
     const sizing = {
@@ -46,7 +47,10 @@ const ArticleBlock = (props:{
         <Link href={{
             pathname: '/articles',
             query: { id: JSON.stringify(props.metadata.id)}
-        }}>
+        }}
+            onMouseEnter={() => props.onHover?.(props.metadata.tags[0])}
+            onFocus={() => props.onHover?.(props.metadata.tags[0])}
+        >
         <div className='rounded-[10px] w-full flex overflow-hidden bg-light-quote dark:bg-dark-quote'>
             <div className='w-3 bg-light-text-main dark:bg-dark-text-main'></div>
             <div className='p-4' style={sizing}>

@@ -70,13 +70,13 @@ import metadata from '@/articles/article-metadata.json'
 export const articleMetadata = parseArticleMetadata(metadata);
 
 import Article1 from '@/articles/article1';
-// import Article2 from '@/articles/article2';
-// import Article3 from '@/articles/article3';
+import Article2 from '@/articles/article2';
+import Article3 from '@/articles/article3';
 
 export const articles: ((props: {data: ArticleMetadata;}) => React.JSX.Element)[] = [
     Article1,
-    // Article2,
-    // Article3
+    Article2,
+    Article3
 ]
 
 // export const ModeContext = React.createContext<Mode>('dark');

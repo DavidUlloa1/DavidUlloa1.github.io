@@ -5,7 +5,6 @@ import { Article, Title, Subtitle1, Subtitle2, Text, Img, Quote } from '@/compon
 import adMIT from '@/../public/article2/adMIT.png'
 
 const Article2 = (props:{
-        mode: Mode,
         data: ArticleMetadata
     }
 ) => {

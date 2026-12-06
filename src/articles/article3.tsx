@@ -15,7 +15,6 @@ import spiny_shell from '@/../public/article3/spinyshell.webp'
 import super_horn from '@/../public/article3/superhorn.webp'
 
 const Article3 = (props:{
-        mode: Mode,
         data: ArticleMetadata
     }
 ) => {

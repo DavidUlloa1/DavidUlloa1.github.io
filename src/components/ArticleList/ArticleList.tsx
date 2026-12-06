@@ -7,7 +7,8 @@ import ArticleBlock from './ArticleBlock';
 const ArticleList = (props:{
         id?: number,
         title?: string,
-        maxCount?: number
+        maxCount?: number,
+        onHover?: (cat: Category) => void
     }
 ) => {
     const text:string = props.title != undefined ? props.title : "";
@@ -15,13 +16,13 @@ const ArticleList = (props:{
 
     function rollout() {
         if (props.id != undefined) {
-            return <ArticleBlock key={props.id} metadata={articleMetadata[props.id]} />
+            return <ArticleBlock key={props.id} metadata={articleMetadata[props.id]} onHover={props.onHover} />
         }
 
         return articleMetadata.slice(-cutoff).reverse().map((x:ArticleMetadata, i:number) => {
             if (x.active) {
                 return (
-                    <ArticleBlock key={i} metadata={x} />
+                    <ArticleBlock key={i} metadata={x} onHover={props.onHover} />
                 )
             }
         })

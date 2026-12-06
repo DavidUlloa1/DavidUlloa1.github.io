@@ -112,3 +112,79 @@ body {
     opacity: 0;
   }
 }
+
+/* ---------- Article tag backgrounds ---------- */
+/* Pane colors are set per tag as --tb-*-l / --tb-*-d (see TagBackground/palette.ts). */
+.tagbg {
+  --tb-back: var(--tb-back-l);
+  --tb-front: var(--tb-front-l);
+}
+.dark .tagbg {
+  --tb-back: var(--tb-back-d);
+  --tb-front: var(--tb-front-d);
+}
+
+/* Shadow of the article window on the scene. Each scene layer has a black copy
+   of its shapes (.tagbg-shade) masked to a band along the window's sides and
+   bottom, whose position TagBackground keeps in --win-l / --win-r / --win-b.
+   Since it's a copy of the shapes, it only ever darkens color, not the page. */
+.tagbg-shade {
+  --shade-w: 12px;
+  filter: brightness(0);
+  opacity: 0.15;
+  -webkit-mask-image:
+    linear-gradient(to right,
+      transparent calc(var(--win-l, -9999px) - var(--shade-w)),
+      rgba(0, 0, 0, 0.35) calc(var(--win-l, -9999px) - var(--shade-w) * 0.4),
+      #000 var(--win-l, -9999px),
+      #000 var(--win-r, -9999px),
+      rgba(0, 0, 0, 0.35) calc(var(--win-r, -9999px) + var(--shade-w) * 0.4),
+      transparent calc(var(--win-r, -9999px) + var(--shade-w))),
+    linear-gradient(to bottom,
+      #000 var(--win-b, -9999px),
+      transparent calc(var(--win-b, -9999px) + var(--shade-w)));
+  mask-image:
+    linear-gradient(to right,
+      transparent calc(var(--win-l, -9999px) - var(--shade-w)),
+      rgba(0, 0, 0, 0.35) calc(var(--win-l, -9999px) - var(--shade-w) * 0.4),
+      #000 var(--win-l, -9999px),
+      #000 var(--win-r, -9999px),
+      rgba(0, 0, 0, 0.35) calc(var(--win-r, -9999px) + var(--shade-w) * 0.4),
+      transparent calc(var(--win-r, -9999px) + var(--shade-w))),
+    linear-gradient(to bottom,
+      #000 var(--win-b, -9999px),
+      transparent calc(var(--win-b, -9999px) + var(--shade-w)));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.dark .tagbg-shade { opacity: 0.3; }
+@media (min-width: 1024px) {
+  .tagbg-shade { --shade-w: 20px; }
+}
+
+/* Black/White-style entrance: the two panes swipe in from opposite sides. */
+@keyframes tagbg-swipe-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes tagbg-swipe-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.tagbg-in-back {
+  animation: tagbg-swipe-left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tagbg-in-front {
+  animation: tagbg-swipe-right 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+}
+/* Topic name on the home-page lineup pops in a beat after its scene. */
+@keyframes tagbg-label-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.tagbg-label {
+  animation: tagbg-label-in 0.35s ease-out 0.3s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tagbg-in-back, .tagbg-in-front, .tagbg-label { animation: none; }
+}

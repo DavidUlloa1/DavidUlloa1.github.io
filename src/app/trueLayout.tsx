@@ -19,7 +19,8 @@ const TrueLayout = (props:{
 
     return (
         <div className={`w-full h-full ${mode}`}>
-            <div className='h-full min-h-screen w-full bg-light-bg text-light-text-main dark:bg-dark-bg dark:text-dark-text-main flex flex-col flex-nowrap items-center justify-between'>
+            {/* isolate: lets the article tag background (-z-10) sit above this bg but below the content */}
+            <div className='isolate h-full min-h-screen w-full bg-light-bg text-light-text-main dark:bg-dark-bg dark:text-dark-text-main flex flex-col flex-nowrap items-center justify-between'>
                 <div className='w-full max-w-screen-lg flex flex-col items-center'>
                     <Header text="thedavid" mode={mode} setMode={setModeParam}>
                         <NavButton a='/aboutme'>About Me</NavButton>
@@ -31,7 +32,7 @@ const TrueLayout = (props:{
                         {props.children}
                     </div>
                 </div>
-                <Footer text="David Ulloa | 2024" mode={mode} />
+                <Footer text="David Ulloa | 2027" mode={mode} />
             </div>
         </div>
     )

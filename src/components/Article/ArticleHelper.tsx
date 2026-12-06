@@ -28,9 +28,32 @@ export const Article = (props:{children?: React.ReactNode}) => {
     )
 }
 
+const applyBg = (color: DavidColor) => {
+    switch(color) {
+        case 'gold': return 'bg-dv-gold'
+        case 'yellow': return 'bg-dv-yellow'
+        case 'pink': return 'bg-dv-pink'
+        case 'light-blue': return 'bg-dv-light-blue'
+        case 'orange': return 'bg-dv-orange'
+        case 'green': return 'bg-dv-green'
+        case 'purple': return 'bg-dv-purple'
+        case 'red': return 'bg-dv-red'
+        case 'silver': return 'bg-dv-silver'
+        case 'blue': return 'bg-dv-blue'
+        case 'sand': return 'bg-dv-sand'
+        case 'none': return 'bg-black dark:bg-white'
+    }
+}
+
+// The color tab is a one-line-tall "bookmark sticker" that starts left of the
+// text column (and past the edge of the article window), so long titles that
+// wrap don't turn it into a big block.
 export const Title = (props:{metadata: ArticleMetadata, first?:boolean, children?: React.ReactNode}) => {
     return (
-        <h1 className={`text-[1.8em] leading-[1.3em] border-l-[36px] pl-4 -ml-8 mt-2 font-bold ${applyBorder(parseTagColor(props.metadata.tags[0]))}`}>{props.children}</h1>
+        <h1 className='relative text-[1.8em] leading-[1.3em] mt-2 font-bold'>
+            <span aria-hidden className={`absolute top-0 h-[1.3em] -left-[52px] w-[40px] sm:left-[var(--title-tab-left,-88px)] sm:w-[var(--title-tab-w,72px)] ${applyBg(parseTagColor(props.metadata.tags[0]))}`} />
+            {props.children}
+        </h1>
     )
 }
 
