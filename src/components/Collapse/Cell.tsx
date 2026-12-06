@@ -43,13 +43,6 @@ const Cell = (props:{
                 {parseBlockType(props.block)}
             </div>
         </div>
-        // <div className={`w-full aspect-square p-[1px] animate-despawn transition-transform ease-linear pointer-events-none`}>
-        //     <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color}`} style={{ transform: `rotate(${rotation}deg)` }}>
-        //         {parseBlockType(props.block)}
-        //         {/* {props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : ''} */}
-        //         {/* {props.game.slideDuration[props.pos[0]]} */}
-        //     </div>
-        // </div>
     );
 }
 

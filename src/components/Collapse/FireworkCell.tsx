@@ -1,46 +1,37 @@
-// import React from 'react';
+import React from 'react';
 
-// import { parseBlockColor, parseBlockType } from './utils/blockUtils';
-// import { Block } from './types/game.types';
-// import { getFallAnim } from './utils/animationUtils';
-// import { Grid } from './game/Grid';
+import { parseBlockColor, parseBlockType } from './utils/blockUtils';
+import { Grid, PoppedCell } from './game/Grid';
 
-// const FireworkCell = (props:{
-//         pos: [number, number];
-//         block: Block;
-//         game: Grid;
-//     }
-// ) => {
-//     const color = parseBlockColor(props.block);
+const FireworkCell = (props: {
+        cell: PoppedCell;
+        game: Grid;
+    }
+) => {
+    const { cell, game } = props;
+    const color = parseBlockColor(cell.block);
 
-//     const fallHeight = props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : 0
-//     const rotation = Math.floor(Math.random() * 31) - 15;
+    const position = {
+        width: `calc(100% / ${game.width})`,
+        left: `calc(100% * ${cell.pos[0]} / ${game.width})`,
+        transform: `translateY(${-cell.pos[1] * 100}%)`,
+    } as React.CSSProperties;
 
-//     const animData = getFallAnim(fallHeight)
-//     const animation = {
-//         // animationName: animData[0],
-//         animationDuration: `${animData[1]}s`,
-//         animationFillMode: 'backwards'
-//     } as React.CSSProperties;
+    const spin = {
+        '--pop-rotate': `${cell.rotation}deg`,
+    } as React.CSSProperties;
 
-//     return (
-//         // <div className={containerClasses} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
-//         // <div className={`w-full aspect-square p-[1px] animate-[fall_2s_1]`} style={{animationIterationCount: props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : 0, }} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
-//         // <div className={`w-full aspect-square p-[1px] transition-transform ease-linear ${animData[0]}`} style={animation} onMouseEnter={setCache} onMouseMove={checkChange} onMouseLeave={deleteCache} onMouseDown={goClear}>
-//         //     <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color} ${props.game.validCache() && props.game.cache.has(props.game.index(props.pos)) ? 'ring-2 ring-black dark:ring-white cursor-pointer' : ''}`}>
-//         //         {parseBlockType(props.block)}
-//         //         {/* {props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : ''} */}
-//         //         {/* {props.game.slideDuration[props.pos[0]]} */}
-//         //     </div>
-//         // </div>
-//         <div className={`w-full aspect-square p-[1px] animate-despawn transition-transform ease-linear pointer-events-none`}>
-//             <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color}`} style={{ transform: `rotate(${rotation}deg)` }}>
-//                 {parseBlockType(props.block)}
-//                 {/* {props.game.fallDuration.length > 0 ? props.game.fallDuration[props.pos[0]][props.pos[1]] : ''} */}
-//                 {/* {props.game.slideDuration[props.pos[0]]} */}
-//             </div>
-//         </div>
-//     );
-// }
+    return (
+        <div className='absolute bottom-0 aspect-square p-[1px]' style={position}>
+            <div
+                className={`size-full rounded-[4px] flex items-center justify-center text-black ${cell.variant == 'blast' ? 'animate-blast' : 'animate-pop'} ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color}`}
+                style={spin}
+                onAnimationEnd={() => game.removePopped(cell.id)}
+            >
+                {parseBlockType(cell.block)}
+            </div>
+        </div>
+    );
+}
 
-// export default FireworkCell;
+export default FireworkCell;

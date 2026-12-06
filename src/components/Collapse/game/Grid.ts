@@ -6,6 +6,26 @@ import { Blocks } from '../constants/blocks';
 import { SoundManager } from './SoundManager';
 import { QueueManager } from './QueueManager';
 
+export interface PoppedCell {
+    id: number;
+    pos: [number, number];
+    block: Block;
+    rotation: number;
+    variant: 'pop' | 'blast';
+}
+
+export interface ExplosionParticle {
+    angle: number;
+    distance: number;
+}
+
+export interface Explosion {
+    id: number;
+    pos: [number, number];
+    block: Block;
+    particles: ExplosionParticle[];
+}
+
 export class Grid {
     public width: number;
     public height: number;
@@ -16,11 +36,11 @@ export class Grid {
 
     public fallDuration: number[][];
     public slideDuration: number[];
-    // Incremented on every gravity pass. Used as part of the render keys so the
-    // DOM nodes are remounted and CSS animations always restart from frame 0.
-    // (CSS animations only restart when animation-name changes or the element
-    // is newly inserted, so reusing nodes caused skipped/out-of-sync animations.)
     public animationId: number;
+
+    public popped: PoppedCell[];
+    private poppedId: number;
+    public explosions: Explosion[];
 
     private state: number;
     public updateFunc: ((state: number) => void) | null;
@@ -61,6 +81,10 @@ export class Grid {
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
         this.animationId = 0;
+
+        this.popped = [];
+        this.poppedId = 0;
+        this.explosions = [];
 
         this.soundManager = new SoundManager();
         this.paused = false;
@@ -244,7 +268,7 @@ export class Grid {
                             }
                         }
                         else {
-                            if (((i-x)**2 + (j-y)**2)**(0.5) < 4.4) {
+                            if (check != 0 && ((i-x)**2 + (j-y)**2)**(0.5) < 4.4) {
                                 cache.add(this.index([i, j]));
                             }
                         }
@@ -315,6 +339,7 @@ export class Grid {
                 this.soundManager.playSound(this.soundManager.coin_earned);
             }
             if (!(check.type == BlockType.BLOCK && this.cache.size < 3)) {
+                this.addPopped(this.unindex(x), check, value.type == BlockType.BOMB ? 'blast' : 'pop');
                 this.grid.set(this.unindex(x), 0);
             }
         })
@@ -345,6 +370,7 @@ export class Grid {
                 this.didUpdate();
                 break;
             case BlockType.BOMB:
+                this.addExplosion([x, y], value);
                 this.shake = true;
                 this.shakeAlternator = !this.shakeAlternator;
                 this.blocksTotal += this.cache.size;
@@ -408,6 +434,32 @@ export class Grid {
     }
 
 
+    private addPopped(pos: [number, number], block: Block, variant: PoppedCell['variant'] = 'pop'): void {
+        const magnitude = 20 + Math.random() * 40;
+        const rotation = Math.random() < 0.5 ? -magnitude : magnitude;
+        this.popped.push({ id: this.poppedId++, pos, block, rotation, variant });
+    }
+
+    public removePopped(id: number): void {
+        this.popped = this.popped.filter((cell) => cell.id !== id);
+        this.didUpdate();
+    }
+
+    private addExplosion(pos: [number, number], block: Block): void {
+        const count = 18;
+        const offset = Math.random() * Math.PI * 2;
+        const particles = Array.from({ length: count }, (_, i) => ({
+            angle: offset + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3,
+            distance: 3.6 + Math.random() * 1.0,
+        }));
+        this.explosions.push({ id: this.poppedId++, pos, block, particles });
+    }
+
+    public removeExplosion(id: number): void {
+        this.explosions = this.explosions.filter((explosion) => explosion.id !== id);
+        this.didUpdate();
+    }
+
     public endGame(): void {
         this.gameOver = true;
 
@@ -423,6 +475,8 @@ export class Grid {
         this.blocksTotal = 0;
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
+        this.popped = [];
+        this.explosions = [];
         this.gameOver = false;
         this.period = 1000;
         this.soundManager.playSound(this.soundManager.classic);

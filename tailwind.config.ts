@@ -42,16 +42,16 @@ export default {
       keyframes: {
         shake1: {
           '0%': { transform: 'translateX(0px)' },
-          '25%': { transform: 'translateX(10px)' },
+          '25%': { transform: 'translateX(15px)' },
           '50%': { transform: 'translateX(0px)' },
-          '75%': { transform: 'translateY(10px)' },
+          '75%': { transform: 'translateY(15px)' },
           '100%': { transform: 'translateY(0px)' },
         },
         shake2: {
           '0%': { transform: 'translateX(0px)' },
-          '25%': { transform: 'translateX(10px)' },
+          '25%': { transform: 'translateX(15px)' },
           '50%': { transform: 'translateX(0px)' },
-          '75%': { transform: 'translateY(10px)' },
+          '75%': { transform: 'translateY(15px)' },
           '100%': { transform: 'translateY(0px)' },
         },
 
@@ -78,14 +78,20 @@ export default {
         slide4n: {'0%': { transform: 'translateX(400%)'}, '100%': { transform: 'translateX(0)'}},
         slide5n: {'0%': { transform: 'translateX(500%)'}, '100%': { transform: 'translateX(0)'}},
 
-        despawn: {'0%': { transform: 'scale(1)', opacity: '1'}, '100%': { transform: 'scale(2)', opacity: '-1', display: 'none'}},
+        pop: {'0%': { transform: 'rotate(0deg) scale(0.5)', opacity: '0.6'}, '100%': { transform: 'rotate(var(--pop-rotate, 30deg)) scale(0.1)', opacity: '0'}},
+        blast: {'0%': { transform: 'scale(0.5)', opacity: '1'}, '100%': { transform: 'scale(0.1)', opacity: '0'}},
+        explode: {
+          '0%': { transform: 'translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.3)', opacity: '1'},
+          '45%': { transform: 'translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1)', opacity: '1'},
+          '100%': { transform: 'translate(calc(-50% + var(--dx) * 1.25), calc(-50% + var(--dy) * 1.25)) scale(0.1)', opacity: '0'},
+        },
 
         trophyEnter: {'0%': { transform: 'translateX(-50%) translateY(-20px) scale(0.8)', opacity: '0'}, '100%': { transform: 'translateX(-50%) translateY(0) scale(1)', opacity: '1'}},
         trophyExit: {'0%': { transform: 'translateX(-50%) translateY(0) scale(1)', opacity: '1'}, '100%': { transform: 'translateX(-50%) translateY(-20px) scale(0.8)', opacity: '0'}},
       },
       animation: {
-        shake1: 'shake1 0.1s 1',
-        shake2: 'shake2 0.1s 1',
+        shake1: 'shake1 0.2s 1',
+        shake2: 'shake2 0.2s 1',
 
         fall1: 'fall1 0.05s linear forwards',
         fall2: 'fall2 0.1s linear forwards',
@@ -110,7 +116,9 @@ export default {
         slide4n: 'slide4n 0.2s linear both',
         slide5n: 'slide5n 0.25s linear both',
 
-        despawn: 'despawn 0.25s linear forwards',
+        pop: 'pop 0.35s ease-out forwards',
+        blast: 'blast 0.3s ease-out forwards',
+        explode: 'explode 0.6s ease-out forwards',
 
         'trophy-enter': 'trophyEnter 0.5s ease-out forwards',
         'trophy-exit': 'trophyExit 1.5s ease-in forwards'
