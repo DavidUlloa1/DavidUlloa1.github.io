@@ -2,14 +2,14 @@ import React from 'react';
 
 import { parseBlockColor } from './utils/blockUtils';
 import { Color } from './types/game.types';
-import { Explosion, Grid } from './game/Grid';
+import { Explosion, Game } from './game/Game';
 
 const PARTICLE_SIZE = 0.3;
 const INNER_RADIUS = 0.6;
 
 const BombExplosion = (props: {
         explosion: Explosion;
-        game: Grid;
+        game: Game;
     }
 ) => {
     const { explosion, game } = props;

@@ -1,4 +1,4 @@
-import { ensureKeyframes, ensureColumnKeyframes, ensureScrambleKeyframes } from './animationKeyframes';
+import { ensureKeyframes, ensureColumnKeyframes, ensureScrambleKeyframes, ensureDropKeyframes } from './animationKeyframes';
 
 export interface AnimationConfig {
     fallHeight: number;
@@ -94,6 +94,22 @@ export function generateScrambleAnimation(offset: [number, number]): AnimationSt
         animationName: 'blockScramble',
         animationDuration: '0.5s',
         animationTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)',
+        animationFillMode: 'backwards',
+    } as React.CSSProperties;
+
+    return { style };
+}
+
+export function generateDropAnimation(durationMs: number, dx: number): AnimationStyles {
+    if (typeof document !== 'undefined') {
+        ensureDropKeyframes();
+    }
+
+    const style = {
+        '--drop-x': `${dx * 100}%`,
+        animationName: 'blockDrop',
+        animationDuration: `${durationMs}ms`,
+        animationTimingFunction: 'linear',
         animationFillMode: 'backwards',
     } as React.CSSProperties;
 

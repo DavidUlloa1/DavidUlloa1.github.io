@@ -3,7 +3,7 @@ import { Matrix } from 'mathjs';
 
 import { Block } from '../types/game.types';
 import { Blocks, COLOR_BLOCKS } from '../constants/blocks';
-import { LevelConfig, SpecialPool } from './modes';
+import { LevelConfig, SpecialPool } from './levels';
 
 export class QueueManager {
     public queue: Matrix;

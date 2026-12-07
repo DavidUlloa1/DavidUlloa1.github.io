@@ -9,8 +9,9 @@ const ModeCard = (props: {
     }
 ) => {
     const { option } = props;
+    const icon = option.mode?.icon;
 
-    if (option.locked || !option.icon) {
+    if (option.locked || !icon) {
         return (
             <div className='relative w-[130px] h-[130px] rounded-lg flex flex-col items-center justify-center gap-2 opacity-40 cursor-not-allowed'>
                 <div className='size-14 flex items-center justify-center'>{lockIcon}</div>
@@ -21,7 +22,7 @@ const ModeCard = (props: {
 
     const content = (iconClass: string, textClass: string) => (
         <>
-            {option.icon!(`size-14 ${iconClass}`)}
+            {icon(`size-14 ${iconClass}`)}
             <h2 className={`text-xl ${textClass}`}>{option.name}</h2>
         </>
     );

@@ -1,10 +1,10 @@
 import React from 'react';
 
-import { parseBlockColor, parseBlockType } from './utils/blockUtils';
 import { Block } from './types/game.types';
 import { generateBlockAnimation, generateScrambleAnimation } from './utils/animationUtils';
 import { useCellInteractions } from './hooks/useCellInteractions';
 import { Grid } from './game/Grid';
+import BlockTile from './BlockTile';
 
 const Cell = (props:{
         pos: [number, number];
@@ -12,14 +12,11 @@ const Cell = (props:{
         game: Grid;
     }
 ) => {
-    const color = parseBlockColor(props.block);
-    const { goClear, setCache, deleteCache, checkChange } = useCellInteractions(props.game, props.pos);
+    const key = props.game.index(props.pos);
+    const { goClear, setCache, deleteCache, checkChange } = useCellInteractions(props.game, key);
 
-    const fallHeight = props.game.fallDuration.length > 0 && props.game.fallDuration[props.pos[0]] 
-        ? props.game.fallDuration[props.pos[0]][props.pos[1]] || 0 
-        : 0;
-    
-    const scramble = props.game.scrambleOffset.get(props.game.index(props.pos));
+    const fallHeight = props.game.fallDuration[props.pos[0]]?.[props.pos[1]] || 0;
+    const scramble = props.game.scrambleOffset.get(key);
     const animation = scramble ? generateScrambleAnimation(scramble) : generateBlockAnimation(fallHeight);
 
     return (
@@ -31,9 +28,7 @@ const Cell = (props:{
             onMouseLeave={deleteCache} 
             onMouseDown={goClear}
         >
-            <div className={`size-full rounded-[4px] flex items-center justify-center shadow-xl dark:shadow-none text-black ${color == 'none' ? 'bg-dark-quote dark:bg-light-quote' : color} ${props.game.validCache() && props.game.cache.has(props.game.index(props.pos)) ? 'ring-2 ring-black dark:ring-white cursor-pointer' : ''}`}>
-                {parseBlockType(props.block)}
-            </div>
+            <BlockTile block={props.block} highlighted={props.game.isHighlighted(key)} />
         </div>
     );
 }

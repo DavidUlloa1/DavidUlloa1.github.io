@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 
 import { pausedIcon, mutedIcon } from './icons/gameIcons';
-import { Grid } from './game/Grid';
+import { Game } from './game/Game';
 
 
 const Controls = (props:{
-        game: Grid;
+        game: Game;
         levelTimer: number;
     }
 ) => {

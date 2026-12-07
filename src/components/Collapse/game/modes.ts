@@ -1,123 +1,59 @@
-import { Block, Color } from '../types/game.types';
-import { Blocks, COLOR_BOMBS } from '../constants/blocks';
-import { annulusIcon } from '../icons/gameIcons';
+import React from 'react';
 
-export interface SpecialPool {
-    blocks: Block[];
-    weight: number;
-}
+import { Blocks } from '../constants/blocks';
+import { annulusIcon, sliderIcon } from '../icons/gameIcons';
+import { Game } from './Game';
+import { SoundManager } from './SoundManager';
+import { LevelConfig, CLASSIC_UNLOCKS, stagedLevels, withoutBlocks } from './levels';
+import { Grid } from './Grid';
+import { Slider } from './Slider';
+import GridBoard from '../boards/GridBoard';
+import SliderBoard from '../boards/SliderBoard';
 
-export interface LevelConfig {
-    colors: Color[];
-    period: number;
-    specialRate: number;
-    specials: SpecialPool[];
-    blockerRate: number;
-}
-
-export interface ModeDefinition {
+export interface ModeDefinition<G extends Game = Game> {
     name: string;
+    icon: (className: string) => React.JSX.Element;
     levelDuration: number;
     level: (level: number) => LevelConfig;
+    Game: new (mode: ModeDefinition, soundManager: SoundManager) => G;
+    Board: React.ComponentType<{ game: G }>;
 }
 
 export interface ModeOption {
     name: string;
     locked: boolean;
-    icon?: (className: string) => React.JSX.Element;
     mode?: ModeDefinition;
 }
 
-const COLOR_ORDER = [Color.RED, Color.BLUE, Color.GREEN, Color.WHITE, Color.YELLOW, Color.PURPLE];
-
-const MIN_SPECIAL_RATE = 2;
-const MIN_PERIOD = 160;
-const FINAL_PERIOD_STEP = 10;
-
-const BLOCKER_START_LEVEL = 18;
-const BLOCKER_BASE_RATE = 0.5;
-const BLOCKER_RATE_STEP = 0.1;
-const BLOCKER_MAX_RATE = 1.5;
-
-const CLASSIC_STAGES = [
-    { colors: 3, levels: 10, startPeriod: 500, endPeriod: 50, rushPeriod: 25, startRate: .5, endRate: .1 },
-    { colors: 4, levels: 5, startPeriod: 560, endPeriod: 320, rushPeriod: 220, startRate: 1, endRate: .2 },
-    { colors: 5, levels: 5, startPeriod: 520, endPeriod: 310, rushPeriod: 240, startRate: 4.5, endRate: 3 },
-    { colors: 6, levels: 5, startPeriod: 480, endPeriod: 280, rushPeriod: null, startRate: 5, endRate: 3.5 },
-];
-
-const CLASSIC_UNLOCKS = [
-    { level: 1, weight: 6, blocks: null },
-    { level: 3, weight: 2, blocks: [Blocks.SUPER_BOMB] },
-    { level: 6, weight: 2, blocks: [Blocks.ROW_BOMB] },
-    { level: 8, weight: 1, blocks: [Blocks.HOURGLASS] },
-    { level: 10, weight: 1, blocks: [Blocks.SCRAMBLER] },
-    { level: 15, weight: 1, blocks: [Blocks.RC_BOMB] },
-];
-
-function lerp(a: number, b: number, t: number): number {
-    return a + (b - a) * t;
+function defineMode<G extends Game>(mode: ModeDefinition<G>): ModeDefinition {
+    return mode as unknown as ModeDefinition;
 }
 
-function classicLevel(level: number): LevelConfig {
-    let remaining = level - 1;
-    let period = 0;
-    let rate = 0;
-    let colorCount = 0;
-    let found = false;
-
-    for (const stage of CLASSIC_STAGES) {
-        if (remaining < stage.levels) {
-            const rampLevels = stage.rushPeriod == null ? stage.levels : stage.levels - 1;
-            const t = rampLevels > 1 ? Math.min(1, remaining / (rampLevels - 1)) : 0;
-            period = remaining >= rampLevels && stage.rushPeriod != null
-                ? stage.rushPeriod
-                : lerp(stage.startPeriod, stage.endPeriod, t);
-            rate = lerp(stage.startRate, stage.endRate, remaining / Math.max(1, stage.levels - 1));
-            colorCount = stage.colors;
-            found = true;
-            break;
-        }
-        remaining -= stage.levels;
-    }
-
-    if (!found) {
-        const last = CLASSIC_STAGES[CLASSIC_STAGES.length - 1];
-        period = last.endPeriod - FINAL_PERIOD_STEP * (remaining + 1);
-        rate = last.endRate;
-        colorCount = last.colors;
-    }
-
-    const colors = COLOR_ORDER.slice(0, colorCount);
-    const specials = CLASSIC_UNLOCKS
-        .filter((unlock) => level >= unlock.level)
-        .map((unlock) => ({
-            weight: unlock.weight,
-            blocks: unlock.blocks ?? colors.map((color) => COLOR_BOMBS[color]),
-        }));
-
-    const blockerRate = level < BLOCKER_START_LEVEL
-        ? 0
-        : Math.min(BLOCKER_MAX_RATE, BLOCKER_BASE_RATE + BLOCKER_RATE_STEP * (level - BLOCKER_START_LEVEL));
-
-    return {
-        colors,
-        period: Math.max(MIN_PERIOD, Math.round(period)),
-        specialRate: Math.max(MIN_SPECIAL_RATE, rate),
-        specials,
-        blockerRate,
-    };
+export function createGame(mode: ModeDefinition, soundManager: SoundManager): Game {
+    return new mode.Game(mode, soundManager);
 }
 
-export const CLASSIC: ModeDefinition = {
+export const CLASSIC = defineMode({
     name: 'Classic',
+    icon: annulusIcon,
     levelDuration: 15,
-    level: classicLevel,
-};
+    level: stagedLevels(CLASSIC_UNLOCKS),
+    Game: Grid,
+    Board: GridBoard,
+});
+
+export const SLIDER = defineMode({
+    name: 'Slider',
+    icon: sliderIcon,
+    levelDuration: 15,
+    level: stagedLevels(withoutBlocks(CLASSIC_UNLOCKS, [Blocks.RC_BOMB])),
+    Game: Slider,
+    Board: SliderBoard,
+});
 
 export const MODE_OPTIONS: ModeOption[] = [
-    { name: 'Classic', locked: false, icon: annulusIcon, mode: CLASSIC },
-    { name: '???', locked: true },
+    { name: CLASSIC.name, locked: false, mode: CLASSIC },
+    { name: SLIDER.name, locked: false, mode: SLIDER },
     { name: '???', locked: true },
     { name: '???', locked: true },
     { name: '???', locked: true },

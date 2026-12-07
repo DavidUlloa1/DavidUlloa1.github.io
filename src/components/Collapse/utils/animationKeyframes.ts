@@ -98,3 +98,23 @@ export function ensureScrambleKeyframes(): void {
     `;
     document.head.appendChild(style);
 }
+
+export function ensureDropKeyframes(): void {
+    if (document.getElementById('keyframes-blockDrop')) {
+        return;
+    }
+
+    const style = document.createElement('style');
+    style.id = 'keyframes-blockDrop';
+    style.textContent = `
+        @keyframes blockDrop {
+            0% {
+                transform: translate(var(--drop-x), -100%);
+            }
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}

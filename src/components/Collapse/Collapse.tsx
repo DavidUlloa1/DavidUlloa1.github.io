@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import useSound from 'use-sound'
 
-import { Grid } from './game/Grid';
-import { renderGrid } from './game/GridRenderer';
+import { Game } from './game/Game';
+import { SoundManager } from './game/SoundManager';
 import Queue from './Queue';
 import Controls from './Controls';
 import Trophy from './Trophy';
@@ -22,37 +22,38 @@ import coin_earned from '@/../public/collapse/coin_earned.ogg'
 import switcher from '@/../public/collapse/switcher.ogg'
 import you_lose from '@/../public/collapse/you_lose.ogg'
 import { ensureKeyframes } from './utils/animationKeyframes';
-import { MODE_OPTIONS, ModeDefinition } from './game/modes';
+import { MODE_OPTIONS, ModeDefinition, createGame } from './game/modes';
 import ModeCard from './ModeCard';
+import PoppedLayer from './PoppedLayer';
 
-const game = new Grid(12, 15, null);
+const soundManager = new SoundManager();
 
 const Collapse = () => {
     const [isMounted, setIsMounted] = useState<boolean>(false);
-    const [active, setActive] = useState<boolean>(game.active);
+    const [game, setGame] = useState<Game | null>(null);
     const [, setState] = useState<number>(0);
     const [showStartButton, setShowStartButton] = useState<boolean>(false);
     const [choosingMode, setChoosingMode] = useState<boolean>(false);
     const [gameOverStall, setGameOverStall] = useState<boolean>(false);
     const [showTrophy, setShowTrophy] = useState<boolean>(false);
     
-    game.soundManager.classic = useSound(classic, {
+    soundManager.classic = useSound(classic, {
         onend: () => {
-            game.soundManager.classic?.[0]();
+            soundManager.classic?.[0]();
         }
     });
-    game.soundManager.block_fall = useSound(block_fall);
-    game.soundManager.hit_good = useSound(hit_good);
-    game.soundManager.hit_bad = useSound(hit_bad);
-    game.soundManager.blocks_near_top = useSound(blocks_near_top);
-    game.soundManager.trophy_earned = useSound(trophy_earned);
-    game.soundManager.next_block = useSound(next_block);
-    game.soundManager.next_line = useSound(next_line);
-    game.soundManager.bomb_explode = useSound(bomb_explode);
-    game.soundManager.row_bomb = useSound(row_bomb);
-    game.soundManager.coin_earned = useSound(coin_earned);
-    game.soundManager.switcher = useSound(switcher);
-    game.soundManager.you_lose = useSound(you_lose);
+    soundManager.block_fall = useSound(block_fall);
+    soundManager.hit_good = useSound(hit_good);
+    soundManager.hit_bad = useSound(hit_bad);
+    soundManager.blocks_near_top = useSound(blocks_near_top);
+    soundManager.trophy_earned = useSound(trophy_earned);
+    soundManager.next_block = useSound(next_block);
+    soundManager.next_line = useSound(next_line);
+    soundManager.bomb_explode = useSound(bomb_explode);
+    soundManager.row_bomb = useSound(row_bomb);
+    soundManager.coin_earned = useSound(coin_earned);
+    soundManager.switcher = useSound(switcher);
+    soundManager.you_lose = useSound(you_lose);
 
     useEffect(() => {
         setIsMounted(true);
@@ -70,15 +71,12 @@ const Collapse = () => {
         return null;
     }
 
-    game.updateFunc = setState;
-    game.active = active;
-    game.showTrophyCallback = () => {
-        setShowTrophy(true);
-    };
-
     function startMode(mode: ModeDefinition) {
-        game.start(mode);
-        setActive(true);
+        const next = createGame(mode, soundManager);
+        next.updateFunc = setState;
+        next.showTrophyCallback = () => setShowTrophy(true);
+        next.reset();
+        setGame(next);
     }
 
     function modeSelect() {
@@ -92,21 +90,21 @@ const Collapse = () => {
     }
 
     function unpause() {
-        if (game.paused) {
+        if (game?.paused) {
             game.paused = false;
-            game.soundManager.playSound(game.soundManager.classic);
+            soundManager.playSound(game.soundManager.classic);
             game.didUpdate();
         }
     }
     
     function reset() {
-        if (gameOverStall) {
+        if (gameOverStall && game) {
             setGameOverStall(false);
             game.reset();
         }
     }
 
-    function screen() {
+    function screen(game: Game) {
         if (game.paused) {
             return (
                 <div className='absolute size-full flex justify-center items-center z-20'>
@@ -132,10 +130,6 @@ const Collapse = () => {
         }
     }
 
-    const pointerEvent = {
-        pointerEvents: `${game.paused || game.gameOver ? "none" : "all"}`,
-    } as React.CSSProperties;
-
     function arrival() {
         return (
             <div className='text-center pt-[20vh] flex flex-col items-center text-4xl font-bold'>
@@ -157,7 +151,12 @@ const Collapse = () => {
         aspectRatio: '518 / 648'
     } as React.CSSProperties;
 
-    function main() {
+    function main(game: Game) {
+        const pointerEvent = {
+            pointerEvents: `${game.paused || game.gameOver ? "none" : "all"}`,
+        } as React.CSSProperties;
+        const Board = game.mode.Board;
+
         return (
             <div className='w-full max-w-3xl flex flex-col-reverse items-center pointer-events-none' style={height}>
                 <div className='w-full max-w-[550px] p-4 flex flex-col pointer-events-auto' style={pointerEvent}>
@@ -166,10 +165,11 @@ const Collapse = () => {
                     <div className='border-t-[1px] border-t-gray-500 mb-2'></div>
                     <div className={`flex w-full h-full relative ${game.shake ? `${game.shakeAlternator ? 'animate-shake1' : 'animate-shake2'}` : ''}`} style={aspect}>
                         
-                        {screen()}
-                        {game.active ? renderGrid(game) : null}
+                        {screen(game)}
+                        <Board game={game} />
+                        <PoppedLayer game={game} />
                         <Trophy show={showTrophy} onAnimationEnd={() => setShowTrophy(false)} />
-                        {game.active ? <FreezeBar game={game} /> : null}
+                        <FreezeBar game={game} />
                     </div>
                     <Queue game={game} period={game.period} />
                     <Controls game={game} levelTimer={game.mode.levelDuration} />
@@ -180,7 +180,7 @@ const Collapse = () => {
 
 
     return (
-        <>{active ? main() : arrival()}</>
+        <>{game ? main(game) : arrival()}</>
     );
 }
 

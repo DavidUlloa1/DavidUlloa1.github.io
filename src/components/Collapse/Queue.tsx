@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 
 import { parseBlockColor, parseBlockType } from './utils/blockUtils';
-import { Grid } from './game/Grid';
+import { Game } from './game/Game';
 
 
 const Queue = (props:{
-        game: Grid;
+        game: Game;
         period: number
     }
 ) => {

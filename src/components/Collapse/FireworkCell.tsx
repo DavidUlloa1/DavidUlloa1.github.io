@@ -1,11 +1,11 @@
 import React from 'react';
 
 import { parseBlockColor, parseBlockType } from './utils/blockUtils';
-import { Grid, PoppedCell } from './game/Grid';
+import { Game, PoppedCell } from './game/Game';
 
 const FireworkCell = (props: {
         cell: PoppedCell;
-        game: Grid;
+        game: Game;
     }
 ) => {
     const { cell, game } = props;

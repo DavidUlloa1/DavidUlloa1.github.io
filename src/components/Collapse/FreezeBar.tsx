@@ -1,28 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
-import { FREEZE_DURATION, Grid } from './game/Grid';
+import { FREEZE_DURATION, Game } from './game/Game';
+import { useAnimationFrame } from './hooks/useAnimationFrame';
 
-const FreezeBar = (props: { game: Grid }) => {
+const FreezeBar = (props: { game: Game }) => {
     const [, setTick] = useState<number>(0);
 
-    useEffect(() => {
-        let last = performance.now();
-        let frame: number;
-        const step = (now: number) => {
-            const dt = now - last;
-            last = now;
-            if (props.game.freezeRemaining > 0) {
-                if (!props.game.paused && !props.game.gameOver) {
-                    props.game.freezeRemaining = Math.max(0, props.game.freezeRemaining - dt);
-                    if (props.game.freezeRemaining == 0) props.game.didUpdate();
-                }
-                setTick(now);
-            }
-            frame = requestAnimationFrame(step);
-        };
-        frame = requestAnimationFrame(step);
-        return () => cancelAnimationFrame(frame);
-    }, [props.game]);
+    useAnimationFrame((elapsed, now) => {
+        const game = props.game;
+        if (game.freezeRemaining <= 0) return;
+        if (game.running) {
+            game.freezeRemaining = Math.max(0, game.freezeRemaining - elapsed);
+            if (game.freezeRemaining == 0) game.didUpdate();
+        }
+        setTick(now);
+    });
 
     const fraction = props.game.freezeRemaining / FREEZE_DURATION;
 

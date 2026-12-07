@@ -1,22 +1,18 @@
-import { Grid } from '../game/Grid';
+import { Game } from '../game/Game';
 
-export function useCellInteractions(game: Grid, pos: [number, number]) {
+export function useCellInteractions(game: Game, key: number) {
     function goClear() {
-        if (game.cache.has(game.index(pos))) {
-            game.clear(pos[0], pos[1]);
-        }
+        game.clear(key);
     }
 
     function setCache() {
-        if (!game.cache.has(game.index(pos))) {
-            game.createCache(pos[0], pos[1]);
-            game.didUpdate();
+        if (!game.cache.has(key)) {
+            game.hover(key);
         }
     }
 
     function deleteCache() {
-        game.cache.clear();
-        game.didUpdate();
+        game.unhover();
     }
 
     function checkChange() {
@@ -32,4 +28,3 @@ export function useCellInteractions(game: Grid, pos: [number, number]) {
         checkChange
     };
 }
-
