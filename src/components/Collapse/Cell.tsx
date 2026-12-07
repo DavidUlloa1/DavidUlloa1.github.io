@@ -19,15 +19,6 @@ const Cell = (props:{
         ? props.game.fallDuration[props.pos[0]][props.pos[1]] || 0 
         : 0;
     
-    // const slideDistance = props.game.slideDuration[props.pos[0]] || 0;
-    
-    // Calculate slide delay based on max fall height in the column
-    // const maxFallHeight = props.game.fallDuration.length > 0 && props.game.fallDuration[props.pos[0]]
-    //     ? Math.max(...props.game.fallDuration[props.pos[0]], 0)
-    //     : 0;
-    // const slideDelay = calculateSlideDelay(maxFallHeight);
-
-    // Generate dynamic animation
     const animation = generateBlockAnimation(fallHeight);
 
     return (

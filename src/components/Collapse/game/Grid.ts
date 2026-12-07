@@ -5,6 +5,7 @@ import { Block, BlockType, Color } from '../types/game.types';
 import { Blocks } from '../constants/blocks';
 import { SoundManager } from './SoundManager';
 import { QueueManager } from './QueueManager';
+import { CLASSIC, ModeDefinition } from './modes';
 
 export interface PoppedCell {
     id: number;
@@ -44,6 +45,7 @@ export class Grid {
 
     private state: number;
     public updateFunc: ((state: number) => void) | null;
+    public mode: ModeDefinition;
     public level: number;
     public period: number;
     public blocksTotal: number;
@@ -73,9 +75,11 @@ export class Grid {
         this.diff = math.zeros(this.width, this.height) as Matrix;
         this.queueManager = new QueueManager(this.width);
         this.state = 0;
+        this.mode = CLASSIC;
         this.level = 1;
         this.period = 1000;
         this.blocksTotal = 0;
+        this.applyLevel();
 
         this.cache = new Set<number>();
         this.fallDuration = [];
@@ -478,11 +482,27 @@ export class Grid {
         this.popped = [];
         this.explosions = [];
         this.gameOver = false;
-        this.period = 1000;
+        this.applyLevel();
         this.soundManager.playSound(this.soundManager.classic);
         this.layer(5);
 
         this.didUpdate();
+    }
+
+    public applyLevel(): void {
+        const config = this.mode.level(this.level);
+        this.period = config.period;
+        this.queueManager.configure(config);
+    }
+
+    public nextLevel(): void {
+        this.level++;
+        this.applyLevel();
+    }
+
+    public start(mode: ModeDefinition): void {
+        this.mode = mode;
+        this.reset();
     }
 
     public didUpdate(): void {

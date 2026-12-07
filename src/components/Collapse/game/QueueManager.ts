@@ -2,29 +2,57 @@ import * as math from 'mathjs';
 import { Matrix } from 'mathjs';
 
 import { Block } from '../types/game.types';
-import { Blocks } from '../constants/blocks';
+import { Blocks, COLOR_BLOCKS } from '../constants/blocks';
+import { LevelConfig, SpecialPool } from './modes';
 
 export class QueueManager {
     public queue: Matrix;
     private normals: Block[];
-    private specials: Block[];
+    private specials: SpecialPool[];
+    private specialRate: number;
+    private blockerRate: number;
     private width: number;
 
     constructor(width: number) {
         this.width = width;
         this.queue = math.zeros(this.width) as Matrix;
         this.normals = [Blocks.RED, Blocks.BLUE, Blocks.GREEN];
-        this.specials = [Blocks.RED_BOMB, Blocks.BLUE_BOMB, Blocks.GREEN_BOMB, Blocks.SUPER_BOMB];
+        this.specials = [];
+        this.specialRate = 0;
+        this.blockerRate = 0;
+    }
+
+    public configure(config: LevelConfig): void {
+        this.normals = config.colors.map((color) => COLOR_BLOCKS[color]);
+        this.specials = config.specials.filter((pool) => pool.blocks.length > 0 && pool.weight > 0);
+        this.specialRate = config.specialRate;
+        this.blockerRate = config.blockerRate;
+    }
+
+    private pickSpecial(): Block {
+        const total = this.specials.reduce((sum, pool) => sum + pool.weight, 0);
+        let roll = Math.random() * total;
+        for (const pool of this.specials) {
+            roll -= pool.weight;
+            if (roll < 0) {
+                return pool.blocks[Math.floor(Math.random() * pool.blocks.length)];
+            }
+        }
+        const last = this.specials[this.specials.length - 1];
+        return last.blocks[Math.floor(Math.random() * last.blocks.length)];
     }
 
     public createQueue(): void {
         for (let i = 0; i < this.width; i++) {
             const seed = Math.random() * 100;
-            if (seed < 97.5 || this.specials.length == 0) {
-                this.setBlock(i, this.normals[Math.floor(Math.random() * this.normals.length)]);
+            if (seed < this.specialRate && this.specials.length > 0) {
+                this.setBlock(i, this.pickSpecial());
+            }
+            else if (seed >= this.specialRate && seed < this.specialRate + this.blockerRate) {
+                this.setBlock(i, Blocks.BLOCKER);
             }
             else {
-                this.setBlock(i, this.specials[Math.floor(Math.random() * this.specials.length)]);
+                this.setBlock(i, this.normals[Math.floor(Math.random() * this.normals.length)]);
             }
         }
     }
@@ -41,4 +69,3 @@ export class QueueManager {
         this.queue.set([index], block);
     }
 }
-

@@ -21,15 +21,17 @@ import coin_earned from '@/../public/collapse/coin_earned.ogg'
 import switcher from '@/../public/collapse/switcher.ogg'
 import you_lose from '@/../public/collapse/you_lose.ogg'
 import { ensureKeyframes } from './utils/animationKeyframes';
+import { MODE_OPTIONS, ModeDefinition } from './game/modes';
+import ModeCard from './ModeCard';
 
 const game = new Grid(12, 15, null);
-game.layer(5);
 
 const Collapse = () => {
     const [isMounted, setIsMounted] = useState<boolean>(false);
     const [active, setActive] = useState<boolean>(game.active);
     const [, setState] = useState<number>(0);
     const [showStartButton, setShowStartButton] = useState<boolean>(false);
+    const [choosingMode, setChoosingMode] = useState<boolean>(false);
     const [gameOverStall, setGameOverStall] = useState<boolean>(false);
     const [showTrophy, setShowTrophy] = useState<boolean>(false);
     
@@ -72,6 +74,21 @@ const Collapse = () => {
     game.showTrophyCallback = () => {
         setShowTrophy(true);
     };
+
+    function startMode(mode: ModeDefinition) {
+        game.start(mode);
+        setActive(true);
+    }
+
+    function modeSelect() {
+        return (
+            <div className='flex flex-wrap justify-center gap-4 max-w-[720px] px-4 text-light-text-main dark:text-dark-text-main'>
+                {MODE_OPTIONS.map((option, i) => (
+                    <ModeCard key={i} option={option} onSelect={() => option.mode && startMode(option.mode)} />
+                ))}
+            </div>
+        )
+    }
 
     function unpause() {
         if (game.paused) {
@@ -123,8 +140,8 @@ const Collapse = () => {
             <div className='text-center pt-[20vh] flex flex-col items-center text-4xl font-bold'>
                 <h1 className='mb-3'>Hello, internet traveler</h1>
                 <p className='text-light-text-2 dark:text-dark-text-2 text-[16px] font-normal mb-12'>Welcome to my little corner of the internet.</p>
-                {showStartButton ? (
-                    <div className='w-[100px] h-[50px] rounded-lg text-center flex items-center justify-center cursor-pointer bg-light-quote dark:bg-dark-quote text-light-text-main dark:text-dark-text-main' onClick={() => setActive(true)}>
+                {choosingMode ? modeSelect() : showStartButton ? (
+                    <div className='w-[100px] h-[50px] rounded-lg text-center flex items-center justify-center cursor-pointer bg-light-quote dark:bg-dark-quote text-light-text-main dark:text-dark-text-main' onClick={() => setChoosingMode(true)}>
                         <h2 className='text-2xl'>Start</h2>
                     </div>
                 ) : null}
@@ -153,7 +170,7 @@ const Collapse = () => {
                         <Trophy show={showTrophy} onAnimationEnd={() => setShowTrophy(false)} />
                     </div>
                     <Queue game={game} period={game.period} />
-                    <Controls game={game} levelTimer={4} />
+                    <Controls game={game} levelTimer={game.mode.levelDuration} />
                 </div>
             </div>
         )

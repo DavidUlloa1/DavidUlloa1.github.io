@@ -19,7 +19,7 @@ export function parseBlockColor(block: Block): string {
                 case Color.GREEN: return 'bg-dv-green';
                 case Color.WHITE: return 'none';
                 case Color.YELLOW: return 'bg-dv-yellow';
-                case Color.PURPLE: return 'bg-dv-yellow';
+                case Color.PURPLE: return 'bg-dv-purple';
                 case Color.NONE: return 'bg-dv-silver';
             }
         case BlockType.RC: return 'bg-dv-sand';

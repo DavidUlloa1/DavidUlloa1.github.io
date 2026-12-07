@@ -65,3 +65,15 @@ export const mutedIcon = (muted: boolean): JSX.Element => {
     }
 }
 
+
+export const lockIcon = (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className='size-8 stroke-black dark:stroke-white'>
+        <path d="M7 10V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V10M5 10H19C19.5523 10 20 10.4477 20 11V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V11C4 10.4477 4.44772 10 5 10Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+)
+
+export const annulusIcon = (className: string) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className}>
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="3.75"/>
+    </svg>
+)

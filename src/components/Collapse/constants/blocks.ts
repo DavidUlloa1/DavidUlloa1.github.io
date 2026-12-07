@@ -22,3 +22,21 @@ export const Blocks = {
     SCRAMBLER: {type: BlockType.SCRAMBLER, color: Color.NONE} as Block
 } as const;
 
+
+export const COLOR_BLOCKS: Record<number, Block> = {
+    [Color.RED]: Blocks.RED,
+    [Color.BLUE]: Blocks.BLUE,
+    [Color.GREEN]: Blocks.GREEN,
+    [Color.WHITE]: Blocks.WHITE,
+    [Color.YELLOW]: Blocks.YELLOW,
+    [Color.PURPLE]: Blocks.PURPLE,
+};
+
+export const COLOR_BOMBS: Record<number, Block> = {
+    [Color.RED]: Blocks.RED_BOMB,
+    [Color.BLUE]: Blocks.BLUE_BOMB,
+    [Color.GREEN]: Blocks.GREEN_BOMB,
+    [Color.WHITE]: Blocks.WHITE_BOMB,
+    [Color.YELLOW]: Blocks.YELLOW_BOMB,
+    [Color.PURPLE]: Blocks.PURPLE_BOMB,
+};

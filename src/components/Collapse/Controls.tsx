@@ -20,8 +20,8 @@ const Controls = (props:{
         intervalRef.current = setInterval(() => {
             if (!props.game.paused && !props.game.gameOver) {
                 if (secsPassed == props.levelTimer - 1) {
-                    setLevel(++props.game.level);
-                    props.game.period -= 24;
+                    props.game.nextLevel();
+                    setLevel(props.game.level);
                 }
                 setSecsPassed((secsPassed + 1) % props.levelTimer);
             }

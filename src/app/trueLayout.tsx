@@ -25,7 +25,7 @@ const TrueLayout = (props:{
                         <NavButton a='/aboutme'>About Me</NavButton>
                         <NavButton a='/articles'>Blog</NavButton>
                         <NavButton a='/portfolio'>Portfolio</NavButton>
-                        <NavButton a='/tutoring'>Tutoring</NavButton>
+                        {/* <NavButton a='/tutoring'>Tutoring</NavButton> */}
                     </Header>
                     <div className='w-full max-w-screen-md'>
                         {props.children}
