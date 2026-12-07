@@ -6,6 +6,7 @@ import { renderGrid } from './game/GridRenderer';
 import Queue from './Queue';
 import Controls from './Controls';
 import Trophy from './Trophy';
+import FreezeBar from './FreezeBar';
 
 import classic from '@/../public/collapse/classic.mp3';
 import block_fall from '@/../public/collapse/block_fall.ogg';
@@ -168,6 +169,7 @@ const Collapse = () => {
                         {screen()}
                         {game.active ? renderGrid(game) : null}
                         <Trophy show={showTrophy} onAnimationEnd={() => setShowTrophy(false)} />
+                        {game.active ? <FreezeBar game={game} /> : null}
                     </div>
                     <Queue game={game} period={game.period} />
                     <Controls game={game} levelTimer={game.mode.levelDuration} />

@@ -14,7 +14,7 @@ const Queue = (props:{
 
     useEffect(() => {
         intervalRef.current = setInterval(() => {
-            if (!props.game.paused && !props.game.gameOver) {
+            if (!props.game.paused && !props.game.gameOver && !props.game.frozen) {
                 setVisible((visible + 1) % (props.game.width + 1));
                 if (visible == props.game.width) {
                     if (props.game.pushQueue() == undefined) {
@@ -64,7 +64,7 @@ const Queue = (props:{
     }
 
     return (
-        <div className='h-auto w-full max-w-[600px] mt-4 flex outline outline-2 outline-gray-500 hover:outline-dv-orange hover:cursor-pointer' onClick={advance}>
+        <div className={`h-auto w-full max-w-[600px] mt-4 flex outline outline-2 ${props.game.frozen ? 'outline-dv-teal' : 'outline-gray-500'} hover:outline-dv-orange hover:cursor-pointer`} onClick={advance}>
             {preview()}
         </div>
     );

@@ -27,6 +27,8 @@ export interface Explosion {
     particles: ExplosionParticle[];
 }
 
+export const FREEZE_DURATION = 5000;
+
 export class Grid {
     public width: number;
     public height: number;
@@ -60,6 +62,7 @@ export class Grid {
     public active: boolean;
     public stunned: boolean;
     public gameOver: boolean;
+    public freezeRemaining: number;
 
     public shake: boolean;
     public shakeAlternator: boolean;
@@ -97,6 +100,7 @@ export class Grid {
         this.active = false;
         this.stunned = false;
         this.gameOver = false;
+        this.freezeRemaining = 0;
 
         this.shake = false;
         this.shakeAlternator = true;
@@ -305,6 +309,7 @@ export class Grid {
                 }
                 break;}
             case BlockType.SCRAMBLER:
+            case BlockType.HOURGLASS:
                 cache.add(this.index([x, y]));
                 break;
             default:
@@ -333,6 +338,8 @@ export class Grid {
             case BlockType.BLOCKER:
                 return false;
             case BlockType.SCRAMBLER:
+                return true;
+            case BlockType.HOURGLASS:
                 return true;
         }
     }
@@ -449,6 +456,15 @@ export class Grid {
                 this.cache.clear();
                 this.didUpdate();
                 break;}
+            case BlockType.HOURGLASS:
+                this.freezeRemaining = FREEZE_DURATION;
+                this.shake = false;
+                this.blocksTotal++;
+                this.gravity();
+                this.soundManager.playSound(this.soundManager.coin_earned);
+                this.cache.clear();
+                this.didUpdate();
+                break;
             default:
                 break;
         }
@@ -500,6 +516,7 @@ export class Grid {
         this.popped = [];
         this.explosions = [];
         this.gameOver = false;
+        this.freezeRemaining = 0;
         this.applyLevel();
         this.soundManager.playSound(this.soundManager.classic);
         this.layer(5);
@@ -521,6 +538,10 @@ export class Grid {
     public start(mode: ModeDefinition): void {
         this.mode = mode;
         this.reset();
+    }
+
+    public get frozen(): boolean {
+        return this.freezeRemaining > 0;
     }
 
     public didUpdate(): void {

@@ -28,6 +28,7 @@ export default {
         "dv-silver": "var(--silver)",
         "dv-blue": "var(--blue)",
         "dv-sand": "var(--sand)",
+        "dv-teal": "var(--teal)",
 
         "dark-bg": "var(--dark-bg)",
         "dark-quote": "var(--dark-quote)",

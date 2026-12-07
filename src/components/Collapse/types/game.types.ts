@@ -5,6 +5,7 @@ export enum BlockType {
     RC,
     BLOCKER,
     SCRAMBLER,
+    HOURGLASS,
 }
 
 export enum Color {

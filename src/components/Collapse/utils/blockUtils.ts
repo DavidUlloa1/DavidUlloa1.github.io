@@ -1,5 +1,5 @@
 import { Block, BlockType, Color } from '../types/game.types';
-import { bomb, blocker, row, rc, scrambler } from '../icons/gameIcons';
+import { bomb, blocker, row, rc, scrambler, hourglass } from '../icons/gameIcons';
 
 export function parseBlockColor(block: Block): string {
     switch (block.type) {
@@ -25,6 +25,7 @@ export function parseBlockColor(block: Block): string {
         case BlockType.RC: return 'bg-dv-sand';
         case BlockType.ROW: return 'bg-dv-sand';
         case BlockType.SCRAMBLER: return 'bg-dv-pink';
+        case BlockType.HOURGLASS: return 'bg-dv-teal';
         case BlockType.BLOCKER: return 'bg-dv-silver';
         default:
             return 'bg-dv-orange';
@@ -38,6 +39,7 @@ export function parseBlockType(block: Block): React.JSX.Element | null {
         case BlockType.RC: return rc;
         case BlockType.ROW: return row;
         case BlockType.SCRAMBLER: return scrambler;
+        case BlockType.HOURGLASS: return hourglass;
         default: return null;
     }
 }
