@@ -2,7 +2,7 @@ import React from 'react';
 
 import { parseBlockColor, parseBlockType } from './utils/blockUtils';
 import { Block } from './types/game.types';
-import { generateBlockAnimation } from './utils/animationUtils';
+import { generateBlockAnimation, generateScrambleAnimation } from './utils/animationUtils';
 import { useCellInteractions } from './hooks/useCellInteractions';
 import { Grid } from './game/Grid';
 
@@ -19,7 +19,8 @@ const Cell = (props:{
         ? props.game.fallDuration[props.pos[0]][props.pos[1]] || 0 
         : 0;
     
-    const animation = generateBlockAnimation(fallHeight);
+    const scramble = props.game.scrambleOffset.get(props.game.index(props.pos));
+    const animation = scramble ? generateScrambleAnimation(scramble) : generateBlockAnimation(fallHeight);
 
     return (
         <div 

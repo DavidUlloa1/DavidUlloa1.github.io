@@ -1,4 +1,4 @@
-import { ensureKeyframes, ensureColumnKeyframes } from './animationKeyframes';
+import { ensureKeyframes, ensureColumnKeyframes, ensureScrambleKeyframes } from './animationKeyframes';
 
 export interface AnimationConfig {
     fallHeight: number;
@@ -80,4 +80,22 @@ export function generateColumnAnimation(
 
 export function calculateSlideDelay(maxFallHeight: number, fallSpeed: number = FALL_SPEED): number {
     return maxFallHeight * fallSpeed;
+}
+
+
+export function generateScrambleAnimation(offset: [number, number]): AnimationStyles {
+    if (typeof document !== 'undefined') {
+        ensureScrambleKeyframes();
+    }
+
+    const style = {
+        '--scramble-x': `${offset[0] * 100}%`,
+        '--scramble-y': `${-offset[1] * 100}%`,
+        animationName: 'blockScramble',
+        animationDuration: '0.5s',
+        animationTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)',
+        animationFillMode: 'backwards',
+    } as React.CSSProperties;
+
+    return { style };
 }

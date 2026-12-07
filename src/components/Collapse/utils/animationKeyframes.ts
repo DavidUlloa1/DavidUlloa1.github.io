@@ -78,3 +78,23 @@ export function ensureColumnKeyframes(
     );
     document.head.appendChild(style);
 }
+
+export function ensureScrambleKeyframes(): void {
+    if (document.getElementById('keyframes-blockScramble')) {
+        return;
+    }
+
+    const style = document.createElement('style');
+    style.id = 'keyframes-blockScramble';
+    style.textContent = `
+        @keyframes blockScramble {
+            0% {
+                transform: translate(var(--scramble-x), var(--scramble-y));
+            }
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}

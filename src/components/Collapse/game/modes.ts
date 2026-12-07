@@ -47,7 +47,7 @@ const CLASSIC_STAGES = [
 ];
 
 const CLASSIC_UNLOCKS = [
-    { level: 1, weight: 6, blocks: null },
+    { level: 1, weight: 6, blocks: [Blocks.SCRAMBLER] },
     { level: 3, weight: 2, blocks: [Blocks.SUPER_BOMB] },
     { level: 6, weight: 2, blocks: [Blocks.ROW_BOMB] },
     { level: 10, weight: 1, blocks: [Blocks.SCRAMBLER] },

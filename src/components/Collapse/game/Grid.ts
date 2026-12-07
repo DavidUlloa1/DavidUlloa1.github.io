@@ -37,6 +37,7 @@ export class Grid {
 
     public fallDuration: number[][];
     public slideDuration: number[];
+    public scrambleOffset: Map<number, [number, number]>;
     public animationId: number;
 
     public popped: PoppedCell[];
@@ -84,6 +85,7 @@ export class Grid {
         this.cache = new Set<number>();
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
+        this.scrambleOffset = new Map();
         this.animationId = 0;
 
         this.popped = [];
@@ -110,6 +112,7 @@ export class Grid {
 
     public pushQueue(): boolean | undefined {
         this.fallDuration = [];
+        this.scrambleOffset.clear();
         this.slideDuration = Array.from({length: this.width}, () => 0);
         for (let i = 0; i < this.width; i++) {
             if (this.grid.get([i, this.height-1]) != 0) {
@@ -144,6 +147,7 @@ export class Grid {
         const found = [];
         let foundFall = false;
         this.animationId++;
+        this.scrambleOffset.clear();
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
         for (let i = 0; i < this.width; i++) {
@@ -406,19 +410,30 @@ export class Grid {
                 this.cache.clear();
                 this.didUpdate();
                 break;
-            case BlockType.SCRAMBLER:
-                const found = this.gravity(true)!;
+            case BlockType.SCRAMBLER: {
+                const origins: [number, number][] = [];
+                for (let i = 0; i < this.width; i++) {
+                    for (let j = 0; j < this.height; j++) {
+                        if (this.grid.get([i, j]) != 0) origins.push([i, j]);
+                    }
+                }
 
-                for (let i = 0; i < found.length-1; i++) {
-                    const j = Math.floor(Math.random()*(found.length - i)) + i;
-                    [found[i], found[j]] = [found[j], found[i]];
+                const found = this.gravity(true)!;
+                const order = found.map((_, k) => k);
+
+                for (let i = 0; i < order.length-1; i++) {
+                    const j = Math.floor(Math.random()*(order.length - i)) + i;
+                    [order[i], order[j]] = [order[j], order[i]];
                 }
 
                 let index = 0;
                 for (let i = 0; i < this.width; i++) {
                     for (let j = 0; j < this.height; j++) {
                         if (this.grid.get([i, j]) != 0) {
-                            this.grid.set([i, j], found[index++]);
+                            const k = order[index++];
+                            this.grid.set([i, j], found[k]);
+                            const [ox, oy] = origins[k];
+                            this.scrambleOffset.set(this.index([i, j]), [ox - i, oy - j]);
                         }
                         else {
                             break;
@@ -426,12 +441,14 @@ export class Grid {
                     }
                 }
 
+                this.fallDuration = [];
+                this.slideDuration = Array.from({length: this.width}, () => 0);
                 this.shake = false;
                 this.blocksTotal++;
                 this.soundManager.playSound(this.soundManager.switcher);
                 this.cache.clear();
                 this.didUpdate();
-                break;
+                break;}
             default:
                 break;
         }
@@ -479,6 +496,7 @@ export class Grid {
         this.blocksTotal = 0;
         this.fallDuration = [];
         this.slideDuration = Array.from({length: this.width}, () => 0);
+        this.scrambleOffset.clear();
         this.popped = [];
         this.explosions = [];
         this.gameOver = false;
