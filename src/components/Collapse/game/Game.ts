@@ -103,6 +103,7 @@ export abstract class Game {
     protected abstract resetBoard(): void;
     protected abstract topRowOccupied(): boolean;
     protected abstract insertRow(blocks: Block[]): void;
+    protected invert?(origin: [number, number]): void;
 
     public get frozen(): boolean {
         return this.freezeRemaining > 0;
@@ -187,6 +188,7 @@ export abstract class Game {
                 break;
             case BlockType.SCRAMBLER:
             case BlockType.HOURGLASS:
+            case BlockType.GRAVITY:
                 cache.add(key);
                 break;
             default:
@@ -253,6 +255,12 @@ export abstract class Game {
                 this.scramble();
                 sound.playSound(sound.switcher);
                 break;
+            case BlockType.GRAVITY:
+                this.shake = false;
+                if (this.invert) this.invert(origin);
+                else this.settle();
+                sound.playSound(sound.switcher);
+                break;
             case BlockType.HOURGLASS:
                 this.freezeRemaining = FREEZE_DURATION;
                 this.shake = false;
@@ -273,19 +281,23 @@ export abstract class Game {
     }
 
     public pushQueue(): boolean | undefined {
+        return this.push(this.queueManager, (blocks) => this.insertRow(blocks));
+    }
+
+    protected push(queue: QueueManager, insert: (blocks: Block[]) => void): boolean | undefined {
         if (this.topRowOccupied()) {
             this.endGame();
             return true;
         }
 
         this.scrambleOffset.clear();
-        this.insertRow(Array.from({ length: this.width }, (_, i) => this.queueManager.getBlock(i)));
+        insert(Array.from({ length: this.width }, (_, i) => queue.getBlock(i)));
 
         if (this.topRowOccupied()) {
             this.soundManager.playSound(this.soundManager.blocks_near_top);
         }
         this.cache.clear();
-        this.queueManager.createQueue();
+        queue.createQueue();
     }
 
     private addPopped(pos: [number, number], block: Block, variant: PoppedCell['variant']): void {

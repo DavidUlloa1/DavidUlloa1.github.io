@@ -2,14 +2,19 @@ import React, { useState, useEffect } from 'react';
 
 import { parseBlockColor, parseBlockType } from './utils/blockUtils';
 import { Game } from './game/Game';
+import { QueueManager } from './game/QueueManager';
 
 
 const Queue = (props:{
         game: Game;
-        period: number
+        period: number;
+        queue: QueueManager;
+        onPush: () => boolean | undefined;
+        top?: boolean;
+        initial?: number;
     }
 ) => {
-    const [visible, setVisible] = useState<number>(0);
+    const [visible, setVisible] = useState<number>(props.initial ?? 0);
     const intervalRef = React.useRef<NodeJS.Timeout>();
 
     useEffect(() => {
@@ -17,7 +22,7 @@ const Queue = (props:{
             if (!props.game.paused && !props.game.gameOver && !props.game.frozen) {
                 setVisible((visible + 1) % (props.game.width + 1));
                 if (visible == props.game.width) {
-                    if (props.game.pushQueue() == undefined) {
+                    if (props.onPush() == undefined) {
                         props.game.soundManager.playSound(props.game.soundManager.next_line);
                     }
                     props.game.didUpdate();
@@ -32,7 +37,7 @@ const Queue = (props:{
     }, [visible]);
 
     function advance() {
-        if (props.game.pushQueue() == undefined) {
+        if (props.onPush() == undefined) {
             props.game.soundManager.playSound(props.game.soundManager.next_line);
         }
         props.game.didUpdate();
@@ -46,7 +51,7 @@ const Queue = (props:{
 
         const emptyArr = Array.from({length: props.game.width}, (x, i) => i);
         return emptyArr.map((i) => {
-            const block = props.game.queueManager.getBlock(i);
+            const block = props.queue.getBlock(i);
             const color = parseBlockColor(block);
             // const style = {
             //     backgroundColor: color != 'none' ?  `var(--${color})` : `var(--${flipMode(mode)}-entry)`
@@ -64,7 +69,7 @@ const Queue = (props:{
     }
 
     return (
-        <div className={`h-auto w-full max-w-[600px] mt-4 flex outline outline-2 ${props.game.frozen ? 'outline-dv-teal' : 'outline-gray-500'} hover:outline-dv-orange hover:cursor-pointer`} onClick={advance}>
+        <div className={`h-auto w-full max-w-[600px] ${props.top ? 'mb-4' : 'mt-4'} flex outline outline-2 ${props.game.frozen ? 'outline-dv-teal' : 'outline-gray-500'} hover:outline-dv-orange hover:cursor-pointer`} onClick={advance}>
             {preview()}
         </div>
     );

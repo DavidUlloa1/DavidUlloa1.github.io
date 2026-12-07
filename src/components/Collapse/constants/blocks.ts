@@ -20,7 +20,8 @@ export const Blocks = {
     RC_BOMB: {type: BlockType.RC, color: Color.NONE} as Block,
     BLOCKER: {type: BlockType.BLOCKER, color: Color.NONE} as Block,
     SCRAMBLER: {type: BlockType.SCRAMBLER, color: Color.NONE} as Block,
-    HOURGLASS: {type: BlockType.HOURGLASS, color: Color.NONE} as Block
+    HOURGLASS: {type: BlockType.HOURGLASS, color: Color.NONE} as Block,
+    GRAVITY_BOMB: {type: BlockType.GRAVITY, color: Color.NONE} as Block
 } as const;
 
 

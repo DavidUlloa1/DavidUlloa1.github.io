@@ -47,6 +47,18 @@ export const CLASSIC_UNLOCKS: Unlock[] = [
     { level: 15, weight: 1, blocks: [Blocks.RC_BOMB] },
 ];
 
+export const RELAPSE_UNLOCKS: Unlock[] = [
+    ...CLASSIC_UNLOCKS,
+    { level: 1, weight: 2, blocks: [Blocks.GRAVITY_BOMB] },
+];
+
+export function scalePeriod(levels: (level: number) => LevelConfig, factor: number): (level: number) => LevelConfig {
+    return (level: number) => {
+        const config = levels(level);
+        return { ...config, period: Math.round(config.period * factor) };
+    };
+}
+
 export function withoutBlocks(unlocks: Unlock[], excluded: Block[]): Unlock[] {
     return unlocks.filter((unlock) => !unlock.blocks?.some((block) => excluded.includes(block)));
 }

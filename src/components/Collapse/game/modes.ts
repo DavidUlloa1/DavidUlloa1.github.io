@@ -1,14 +1,16 @@
 import React from 'react';
 
 import { Blocks } from '../constants/blocks';
-import { annulusIcon, sliderIcon } from '../icons/gameIcons';
+import { annulusIcon, relapseIcon, sliderIcon } from '../icons/gameIcons';
 import { Game } from './Game';
 import { SoundManager } from './SoundManager';
-import { LevelConfig, CLASSIC_UNLOCKS, stagedLevels, withoutBlocks } from './levels';
+import { LevelConfig, CLASSIC_UNLOCKS, RELAPSE_UNLOCKS, scalePeriod, stagedLevels, withoutBlocks } from './levels';
 import { Grid } from './Grid';
 import { Slider } from './Slider';
+import { Relapse } from './Relapse';
 import GridBoard from '../boards/GridBoard';
 import SliderBoard from '../boards/SliderBoard';
+import RelapseBoard, { RelapseTopQueue } from '../boards/RelapseBoard';
 
 export interface ModeDefinition<G extends Game = Game> {
     name: string;
@@ -17,6 +19,7 @@ export interface ModeDefinition<G extends Game = Game> {
     level: (level: number) => LevelConfig;
     Game: new (mode: ModeDefinition, soundManager: SoundManager) => G;
     Board: React.ComponentType<{ game: G }>;
+    TopBar?: React.ComponentType<{ game: G }>;
 }
 
 export interface ModeOption {
@@ -51,10 +54,20 @@ export const SLIDER = defineMode({
     Board: SliderBoard,
 });
 
+export const RELAPSE = defineMode({
+    name: 'Relapse',
+    icon: relapseIcon,
+    levelDuration: 15,
+    level: scalePeriod(stagedLevels(RELAPSE_UNLOCKS), 1.5),
+    Game: Relapse,
+    Board: RelapseBoard,
+    TopBar: RelapseTopQueue,
+});
+
 export const MODE_OPTIONS: ModeOption[] = [
     { name: CLASSIC.name, locked: false, mode: CLASSIC },
     { name: SLIDER.name, locked: false, mode: SLIDER },
-    { name: '???', locked: true },
+    { name: RELAPSE.name, locked: false, mode: RELAPSE },
     { name: '???', locked: true },
     { name: '???', locked: true },
 ];

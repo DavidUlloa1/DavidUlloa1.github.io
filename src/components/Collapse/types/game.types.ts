@@ -6,6 +6,7 @@ export enum BlockType {
     BLOCKER,
     SCRAMBLER,
     HOURGLASS,
+    GRAVITY,
 }
 
 export enum Color {

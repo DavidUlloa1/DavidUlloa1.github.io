@@ -11,7 +11,8 @@ export interface AnimationStyles {
 }
 
 // Base animation speed constants (in seconds per cell)
-const FALL_SPEED = 0.1; // seconds per cell height
+export const FALL_SPEED = 0.1; // seconds per cell height
+export const GRAVITY_FALL_SPEED = 0.06;
 const SLIDE_SPEED = 0.1; // seconds per cell width
 
 /**
@@ -20,11 +21,11 @@ const SLIDE_SPEED = 0.1; // seconds per cell width
  * @param config Animation configuration
  * @returns CSS styles and className for the animation
  */
-export function generateBlockAnimation(fallHeight: number): AnimationStyles {
+export function generateBlockAnimation(fallHeight: number, fallSpeed: number = FALL_SPEED): AnimationStyles {
 
-    const fallDuration = fallHeight * FALL_SPEED;
+    const fallDuration = Math.abs(fallHeight) * fallSpeed;
 
-    const animationName = `blockFall_${Math.abs(fallHeight)}`;
+    const animationName = `blockFall_${Math.abs(fallHeight)}${fallHeight < 0 ? 'n' : ''}`;
     
     if (typeof document !== 'undefined') {
         ensureKeyframes(

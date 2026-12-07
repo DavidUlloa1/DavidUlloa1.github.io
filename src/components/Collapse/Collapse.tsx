@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import useSound from 'use-sound'
 
-import { Game } from './game/Game';
+import { BOARD_HEIGHT, Game } from './game/Game';
 import { SoundManager } from './game/SoundManager';
 import Queue from './Queue';
 import Controls from './Controls';
@@ -147,22 +147,22 @@ const Collapse = () => {
     const height = {
         height: 'calc(100svh - 160px)'
     } as React.CSSProperties;
-    const aspect = {
-        aspectRatio: '518 / 648'
-    } as React.CSSProperties;
-
     function main(game: Game) {
         const pointerEvent = {
             pointerEvents: `${game.paused || game.gameOver ? "none" : "all"}`,
         } as React.CSSProperties;
+        const aspect = {
+            aspectRatio: `518 / ${648 * game.height / BOARD_HEIGHT}`
+        } as React.CSSProperties;
         const Board = game.mode.Board;
+        const TopBar = game.mode.TopBar;
 
         return (
             <div className='w-full max-w-3xl flex flex-col-reverse items-center pointer-events-none' style={height}>
                 <div className='w-full max-w-[550px] p-4 flex flex-col pointer-events-auto' style={pointerEvent}>
                     
                     <audio preload="auto"></audio>
-                    <div className='border-t-[1px] border-t-gray-500 mb-2'></div>
+                    {TopBar ? <TopBar game={game} /> : <div className='border-t-[1px] border-t-gray-500 mb-2'></div>}
                     <div className={`flex w-full h-full relative ${game.shake ? `${game.shakeAlternator ? 'animate-shake1' : 'animate-shake2'}` : ''}`} style={aspect}>
                         
                         {screen(game)}
@@ -171,7 +171,7 @@ const Collapse = () => {
                         <Trophy show={showTrophy} onAnimationEnd={() => setShowTrophy(false)} />
                         <FreezeBar game={game} />
                     </div>
-                    <Queue game={game} period={game.period} />
+                    <Queue game={game} period={game.period} queue={game.queueManager} onPush={() => game.pushQueue()} />
                     <Controls game={game} levelTimer={game.mode.levelDuration} />
                 </div>
             </div>

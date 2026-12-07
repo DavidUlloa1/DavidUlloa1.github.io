@@ -2,7 +2,7 @@ import * as math from 'mathjs';
 import { Matrix } from 'mathjs';
 
 import { Block } from '../types/game.types';
-import { Game } from './Game';
+import { BOARD_HEIGHT, Game } from './Game';
 import { SoundManager } from './SoundManager';
 import type { ModeDefinition } from './modes';
 import { shuffle } from '../utils/shuffle';
@@ -13,8 +13,8 @@ export class Grid extends Game {
     public slideDuration: number[];
     public animationId: number;
 
-    constructor(mode: ModeDefinition, soundManager: SoundManager) {
-        super(mode, soundManager);
+    constructor(mode: ModeDefinition, soundManager: SoundManager, height: number = BOARD_HEIGHT) {
+        super(mode, soundManager, undefined, height);
         this.grid = math.zeros(this.width, this.height) as Matrix;
         this.fallDuration = [];
         this.slideDuration = this.zeroSlides();
